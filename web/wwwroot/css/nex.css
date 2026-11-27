@@ -225,3 +225,6 @@
   .icon-pick-item span{color:#b9c6d3!important}
 }
 @media screen and (min-width:901px){.plus{background:linear-gradient(160deg,#f2903f,#cc6120)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(232,128,58,.8)!important}.rate{color:#ffb273!important}}
+
+/* Mobile: chỉ 1 "Trang chủ" (trang-chu); mục Tổng quan/dashboard chỉ hiện trên web (giống web) */
+@media(max-width:900px){.d-only{display:none!important}}
