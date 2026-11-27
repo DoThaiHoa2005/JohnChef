@@ -14,7 +14,7 @@ public class PagesController(IConfiguration cfg) : Controller
     IActionResult Page(string view, string key, string title)
     { ViewBag.Page = key; ViewBag.Title = title; return View(view); }
 
-    [HttpGet("/trang-chu")] public IActionResult Home() => Page("~/GUI/Views/Home/Home.cshtml", "trang-chu", "Trang chủ");
+    [HttpGet("/trang-chu")] public IActionResult Home() => !User.IsInRole("nhanvien") ? Redirect("/dashboard") : Page("~/GUI/Views/Home/Home.cshtml", "trang-chu", "Trang chủ");
     [Authorize(Roles = "admin,quanly"), HttpGet("/dashboard")] public IActionResult Dashboard() => Page("~/GUI/Views/Home/Dashboard.cshtml", "dashboard", "Tổng quan");
     [HttpGet("/pos")] public IActionResult Pos() { ViewBag.Bank = JsonSerializer.Serialize(new { id = cfg["Bank:Id"], acc = cfg["Bank:Account"], name = cfg["Bank:Name"] }); return Page("~/GUI/Views/Pos/Index.cshtml", "pos", "Bàn & Order"); }
     [HttpGet("/kitchen")] public IActionResult Kitchen() => Page("~/GUI/Views/Kitchen/Index.cshtml", "kitchen", "Bếp (KDS)");

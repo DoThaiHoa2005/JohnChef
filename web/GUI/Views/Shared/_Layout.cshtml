@@ -57,8 +57,8 @@
               <div class="ng @(gi.Any(x => x.Key == page) ? "on" : "")"><button type="button" class="ni" data-fly><span class="nic"><svg class="ic"><use href="#i-@g.Icon"/></svg></span><span class="nl">@g.Label</span></button>
                 <div class="fly"><div class="fly-t">@g.Label</div>@foreach (var x in gi) { <a href="@x.Href" class="@(page == x.Key ? "on" : "")"><svg class="ic"><use href="#i-@x.Icon"/></svg>@x.Label</a> }</div></div>
           }
-          else if (isMgr && n.Key == "trang-chu") { <a href="@n.Href" class="ni m-only @Active(n)"><span class="nic"><svg class="ic"><use href="#i-@n.Icon"/></svg></span><span class="nl">@n.Label</span></a> }
-          else if (isMgr && n.Key == "dashboard") { <a href="@n.Href" class="ni d-only @Active(n)"><span class="nic"><svg class="ic"><use href="#i-home"/></svg></span><span class="nl">Trang chủ</span></a> }
+          else if (isMgr && n.Key == "trang-chu") { }
+          else if (isMgr && n.Key == "dashboard") { <a href="@n.Href" class="ni @Active(n)"><span class="nic"><svg class="ic"><use href="#i-home"/></svg></span><span class="nl">Trang chủ</span></a> }
           else { <a href="@n.Href" class="ni @Active(n)"><span class="nic"><svg class="ic"><use href="#i-@n.Icon"/></svg></span><span class="nl">@(n.Key == "pos" ? "Bàn" : n.Key == "kitchen" ? "Bếp" : n.Key == "invoices" ? "Hóa đơn" : n.Label)</span></a> }
       }
     </nav>
@@ -81,7 +81,7 @@
   </div>
 </div>
 <nav class="bottom no-print">
-  <a href="/trang-chu" class="@(page == "trang-chu" ? "on" : "")"><svg class="ic"><use href="#i-home"/></svg>Trang chủ</a>
+  <a href="@(isMgr ? "/dashboard" : "/trang-chu")" class="@(page == "trang-chu" || page == "dashboard" ? "on" : "")"><svg class="ic"><use href="#i-home"/></svg>Trang chủ</a>
   <a href="/pos" class="@(page == "pos" ? "on" : "")"><svg class="ic"><use href="#i-utensils"/></svg>Bàn</a>
   <a href="/kitchen" class="@(page == "kitchen" ? "on" : "")"><svg class="ic"><use href="#i-flame"/></svg>Bếp</a>
   <a href="/invoices" class="@(page == "invoices" ? "on" : "")"><svg class="ic"><use href="#i-receipt"/></svg>Hóa đơn</a>

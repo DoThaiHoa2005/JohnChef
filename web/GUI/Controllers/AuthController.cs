@@ -46,5 +46,5 @@ public class AuthController(Db db) : Controller
     }
 
     [HttpGet("/app"), Authorize]
-    public IActionResult Home() => Redirect((Request.Headers.UserAgent.ToString().Contains("Mobi", StringComparison.OrdinalIgnoreCase)) ? "/trang-chu" : User.IsInRole("nhanvien") ? "/pos" : "/dashboard");
+    public IActionResult Home() => Redirect((Request.Headers.UserAgent.ToString().Contains("Mobi", StringComparison.OrdinalIgnoreCase)) ? (User.IsInRole("nhanvien") ? "/trang-chu" : "/dashboard") : User.IsInRole("nhanvien") ? "/pos" : "/dashboard");
 }
