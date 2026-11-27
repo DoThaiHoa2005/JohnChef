@@ -4,7 +4,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY web/JohnChef.Web.csproj web/
 COPY database/ database/
-RUN dotnet restore web/JohnChef.Web.csproj -r linux-x64
+RUN dotnet restore web/JohnChef.Web.csproj -r linux-x64 -p:PublishReadyToRun=true
 COPY web/ web/
 # ReadyToRun = biên dịch trước -> khởi động nhanh hơn nhiều (quan trọng với gói free hay "ngủ")
 RUN dotnet publish web/JohnChef.Web.csproj -c Release -r linux-x64 --self-contained false -p:PublishReadyToRun=true -o /app --no-restore
