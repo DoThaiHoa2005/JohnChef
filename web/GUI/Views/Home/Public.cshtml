@@ -1,0 +1,138 @@
+@model MenuVm
+@{
+    Layout = null;
+    var cats = Model.Cats; var items = Model.Items;
+    var vn = System.Globalization.CultureInfo.InvariantCulture;
+    Microsoft.AspNetCore.Html.IHtmlContent Emo(string? n, string? ic) => new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"sec-ico\"><svg class=\"fd\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><use href=\"#fd-{IconMap.Cat(n, ic)}\"/></svg></span>");
+    string Money(object? v) => ((decimal)v!).ToString("N0", vn).Replace(",", ".") + "đ";
+    var shown = cats.Where(c => items.Any(i => (string?)i["ma_loai"] == (string?)c["ma_loai_sp"])).ToList();
+    var catIds = cats.Select(c => (string?)c["ma_loai_sp"]).ToHashSet();
+    var orphan = items.Where(i => !catIds.Contains((string?)i["ma_loai"])).ToList();
+    Microsoft.AspNetCore.Html.IHtmlContent Chip(string? n, string? ic) => new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"ci\"><svg class=\"fd\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><use href=\"#fd-{IconMap.Cat(n, ic)}\"/></svg></span>");
+    var feat = items.Where(i => ((string?)i["hinh_anh"] ?? "").StartsWith("/img/")).Take(4).ToList();
+}<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>John Chef · Ẩm thực châu Âu</title><meta name="description" content="Thực đơn John Chef: tinh hoa ẩm thực châu Âu trong không gian sang trọng.">
+<meta name="theme-color" content="#0b0a09"><link rel="icon" href="/icons/favicon.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta property="og:image" content="/img/banner.jpg"><link rel="preload" as="image" href="/img/banner.jpg">
+<link rel="preload" as="font" type="font/woff" href="/fonts/lora-var.woff" crossorigin><link rel="preload" as="font" type="font/woff" href="/fonts/inter-400.woff" crossorigin>
+<link rel="stylesheet" href="~/css/luxury.css" asp-append-version="true"></head>
+<body class="lux">
+<partial name="_Icons" />
+<header class="lx-top" id="top"><a class="lx-brand" href="#top"><img src="/icons/icon-192.png" alt=""><span>John Chef<small>Restaurant &amp; Lounge</small></span></a>
+  <nav class="lx-nav"><a href="#menu">Thực đơn</a><a href="#about">Không gian</a><a href="#contact">Liên hệ</a></nav>
+  <a class="lx-btn ghost sm" href="tel:19008888"><svg class="ic"><use href="#i-phone"/></svg> 1900 8888</a><button type="button" class="lx-btn gold sm" data-book>Đặt bàn</button><a class="lx-btn ghost sm stf" href="/dang-nhap">Nhân viên</a></header>
+
+<section class="lx-hero"><div class="lx-glow"></div>
+  <div class="lx-hero-in">
+    <div class="lx-tx"><span class="eyebrow">Nhà hàng &amp; Ẩm thực</span>
+      <h1>Tinh hoa<br><em>ẩm thực</em><br>châu Âu</h1>
+      <p>Hương vị truyền thống hòa quyện kỹ thuật hiện đại, trong không gian ấm áp, xanh mát và sang trọng.</p>
+      <div class="cta"><a class="lx-btn gold" href="#menu">Khám phá thực đơn</a><button type="button" class="lx-btn ghost" data-book>Đặt bàn &amp; gọi món trước</button></div>
+      <div class="stats"><div><b>@items.Count</b><span>món ăn</span></div><div><b>@shown.Count</b><span>nhóm thực đơn</span></div><div><b>6</b><span>quốc gia châu Âu</span></div></div></div>
+    <figure class="arch"><img src="/img/banner.jpg" alt="Không gian nhà hàng John Chef" fetchpriority="high"><figcaption>Không gian John Chef</figcaption></figure>
+  </div></section>
+
+<main id="menu" class="lx-menu">
+  <div class="lx-head"><span class="eyebrow">Thực đơn</span><h2>Những món <em>tinh tuyển</em></h2><div class="orn"><i></i><b class="dm"></b><i></i></div></div>
+  <div class="lx-tabs" id="tabs"><button class="on" data-c="all"><span class="ci"><svg class="fd" viewBox="0 0 48 48" aria-hidden="true"><use href="#fd-all"/></svg></span>Tất cả<em class="cn">@items.Count</em></button>@foreach (var c in shown) { var cn = items.Count(i => (string?)i["ma_loai"] == (string?)c["ma_loai_sp"]); <button data-c="@c["ma_loai_sp"]">@Html.Raw(Chip((string?)c["ten_loai_sp"], (string?)c["icon"]))@c["ten_loai_sp"]<em class="cn">@cn</em></button> }@if (orphan.Count > 0) { <button data-c="__other">@Html.Raw(Chip("Món khác", "plate"))Món khác<em class="cn">@orphan.Count</em></button> }</div>
+  @foreach (var c in shown)
+  {
+    var list = items.Where(i => (string?)i["ma_loai"] == (string?)c["ma_loai_sp"]).ToList();
+    if (list.Count == 0) { continue; }
+    var tb = ((string?)c["ten_loai_sp"] ?? "").Contains("Tây Bắc");
+    <section class="lx-sec @(tb ? "tb" : "")" data-sec="@c["ma_loai_sp"]">
+      <h3>@Html.Raw(Emo((string?)c["ten_loai_sp"], (string?)c["icon"])) @c["ten_loai_sp"]@if (tb) { <span class="tag">Đặc sản vùng cao</span> }</h3>
+      <div class="lx-grid">
+        @foreach (var i in list)
+        {
+          var h = (string?)i["hinh_anh"] ?? "";
+          <article class="lcard" data-id="@i["ma_mon"]" data-name="@i["ten_mon"]" data-price="@(((decimal)i["gia_ban"]!).ToString("0", vn))"><div class="ph @(((h.StartsWith("http") || h.StartsWith("/"))) ? "" : "t-" + IconMap.Of(h).Tint)">@if (h.StartsWith("http") || h.StartsWith("/")) { <img src="@h" alt="@i["ten_mon"]" loading="lazy" decoding="async"> } else { <span class="emo"><svg class="fd big" viewBox="0 0 48 48"><use href="#fd-@IconMap.Of(h).Icon"/></svg></span> }</div>
+            <div class="bd"><h4>@i["ten_mon"]</h4><p>@i["mo_ta"]</p><div class="pr"><span>@Money(i["gia_ban"])</span><div class="ctl"></div></div></div></article>
+        }
+      </div></section>
+  }
+  @if (orphan.Count > 0)
+  {
+    <section class="lx-sec" data-sec="__other">
+      <h3>@Html.Raw(Emo("Món khác", "plate")) Món khác</h3>
+      <div class="lx-grid">
+        @foreach (var i in orphan)
+        {
+          var h = (string?)i["hinh_anh"] ?? "";
+          <article class="lcard" data-id="@i["ma_mon"]" data-name="@i["ten_mon"]" data-price="@(((decimal)i["gia_ban"]!).ToString("0", vn))"><div class="ph @(((h.StartsWith("http") || h.StartsWith("/"))) ? "" : "t-" + IconMap.Of(h).Tint)">@if (h.StartsWith("http") || h.StartsWith("/")) { <img src="@h" alt="@i["ten_mon"]" loading="lazy" decoding="async"> } else { <span class="emo"><svg class="fd big" viewBox="0 0 48 48"><use href="#fd-@IconMap.Of(h).Icon"/></svg></span> }</div>
+            <div class="bd"><h4>@i["ten_mon"]</h4><p>@i["mo_ta"]</p><div class="pr"><span>@Money(i["gia_ban"])</span><div class="ctl"></div></div></div></article>
+        }
+      </div></section>
+  }
+</main>
+
+<section id="about" class="lx-about"><div class="lx-about-in">
+  <div class="pic"><img src="/img/banner.jpg" alt="" loading="lazy"></div>
+  <div><span class="eyebrow">Không gian</span><h2>Ấm áp · Xanh mát · <em>Sang trọng</em></h2>
+  <p>Ánh đèn vàng dịu, cây xanh rủ trần, bàn gỗ ấm áp và quầy bar lấp lánh — John Chef là nơi để bạn thưởng thức trọn vẹn từng món ăn, từ pizza Ý, ức vịt sốt cam Pháp, goulash Hungary cho đến xúc xích Đức.</p>
+  <div class="feats">
+    <div class="ft"><span class="fi"><svg class="fd" viewBox="0 0 48 48" aria-hidden="true"><use href="#fd-basket"/></svg></span><div><b>Nguyên liệu tươi</b><small>Nhập mới mỗi ngày từ vùng trồng uy tín</small></div></div>
+    <div class="ft"><span class="fi"><svg class="fd" viewBox="0 0 48 48" aria-hidden="true"><use href="#fd-chef"/></svg></span><div><b>Đầu bếp chuyên nghiệp</b><small>Kỹ thuật Âu truyền thống, nêm nếm tinh tế</small></div></div>
+    <div class="ft"><span class="fi"><svg class="fd" viewBox="0 0 48 48" aria-hidden="true"><use href="#fd-pizza"/></svg></span><div><b>Hương vị châu Âu</b><small>Ý · Pháp · Đức · Anh · Bỉ · Hungary</small></div></div>
+    <div class="ft"><span class="fi"><svg class="fd" viewBox="0 0 48 48" aria-hidden="true"><use href="#fd-wineset"/></svg></span><div><b>Rượu vang tuyển chọn</b><small>Gợi ý kết hợp cùng từng món</small></div></div>
+  </div></div></div></section>
+
+<footer id="contact" class="lx-foot"><div class="cols">
+  <div><b class="lx-logo">John Chef</b><p>Nhà hàng &amp; Ẩm thực châu Âu</p></div>
+  <div><b>Liên hệ</b><p>Hotline: <a href="tel:19008888">1900 8888</a><br>Giờ mở cửa: 10:00 – 22:30 mỗi ngày</p></div>
+  <div><b>Ưu đãi</b><p>Quét QR trên hóa đơn để đánh giá và nhận voucher cho lần sau <svg class="ic gi"><use href="#i-gift"/></svg></p></div></div>
+  <div class="copy">© John Chef</div></footer>
+<div class="bk-bar" id="bkBar" hidden><div class="bk-sum"><b id="bkCount">0 món</b><span id="bkTotal"></span></div><button type="button" class="lx-btn gold" data-book>Đặt bàn ngay</button></div>
+<div class="bk-ov" id="bkOv" hidden><div class="bk-box" role="dialog" aria-modal="true" aria-labelledby="bkT">
+ <button type="button" class="bk-x" data-bkx aria-label="Đóng">&times;</button>
+ <div id="bkForm">
+  <h3 id="bkT">Đặt bàn &amp; gọi món trước</h3>
+  <p class="bk-sub">Chọn thời gian, chúng tôi giữ bàn cho bạn. Món gọi trước giúp bếp chuẩn bị sẵn; thanh toán tại nhà hàng.</p>
+  <div class="bk-grid">
+   <label>Họ tên<input id="bkName" maxlength="100" autocomplete="name" placeholder="Nguyễn Văn A"></label>
+   <label>Số điện thoại<input id="bkPhone" type="tel" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="09xx xxx xxx"></label>
+   <label>Ngày<input id="bkDate" type="date"></label>
+   <label>Giờ đến<select id="bkTime"></select></label>
+   <label>Số người<div class="bk-step"><button type="button" data-ppl="-1">&minus;</button><b id="bkPpl">2</b><button type="button" data-ppl="1">+</button></div></label>
+   <label class="full">Ghi chú<input id="bkNote" maxlength="200" placeholder="VD: sinh nhật, cần ghế em bé…"></label>
+  </div>
+  <input type="text" id="bkWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <div class="bk-items" id="bkItems"></div>
+  <p class="bk-err" id="bkErr" role="alert"></p>
+  <button type="button" class="lx-btn gold bk-go" id="bkGo">Xác nhận đặt bàn</button>
+  <p class="bk-note">Nhà hàng nhận khách 10:00 – 21:30. Cần đổi lịch hoặc nhóm trên 20 người: gọi 1900 8888.</p>
+ </div>
+ <div id="bkOk" hidden></div>
+</div></div>
+<script src="~/js/icons.js" asp-append-version="true"></script>
+<script src="~/js/booking.js" asp-append-version="true"></script>
+<script>
+const tabs=document.getElementById('tabs');
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('[data-sec]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.sec===b.dataset.c)?'':'none');
+document.getElementById('menu').scrollIntoView({behavior:'smooth',block:'start'});});
+const hdr=document.getElementById('top');addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>40),{passive:true});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+/* ---- Hướng dẫn cài app khi mở từ điện thoại ---- */
+(function(){
+  var ua = navigator.userAgent || '';
+  var isAndroid = /android/i.test(ua);
+  var isIos = /iphone|ipad|ipod/i.test(ua);
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  var params = new URLSearchParams(location.search);
+  var showInstall = params.get('install') === '1' || ((isAndroid || isIos) && !isStandalone);
+  if (!showInstall) return;
+  var banner = document.createElement('div');
+  banner.id = 'installBanner';
+  if (isAndroid) {
+    banner.innerHTML = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="font-size:1.6rem">🤖</span><div><b style="display:block;margin-bottom:3px">Cài John Chef lên Android</b><span style="font-size:.85rem;opacity:.85">Tải APK về máy và cài đặt để dùng như app thật</span></div><a href="/download-apk" style="margin-left:auto;padding:10px 20px;border-radius:99px;background:linear-gradient(135deg,#43a047,#2e7d32);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap;flex:none">⬇ Tải APK</a><button onclick="document.getElementById(\'installBanner\').remove()" style="background:none;border:0;color:#fff;opacity:.7;font-size:1.3rem;cursor:pointer;padding:4px 8px;line-height:1">×</button></div>';
+    banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:200;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;padding:14px max(16px,4vw);font-family:Inter,system-ui,sans-serif;box-shadow:0 -4px 20px rgba(0,0,0,.35)';
+  } else if (isIos) {
+    banner.innerHTML = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="font-size:1.6rem">🍎</span><div><b style="display:block;margin-bottom:3px">Thêm vào Màn hình chính (iPhone)</b><span style="font-size:.82rem;opacity:.85">Nhấn <b>⬆ Chia sẻ</b> ở cuối Safari → chọn <b>"Thêm vào Màn hình chính"</b> → Nhấn <b>Thêm</b></span></div><button onclick="document.getElementById(\'installBanner\').remove()" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:.85rem;cursor:pointer;padding:8px 14px;border-radius:99px;margin-left:auto;font-weight:600;flex:none">Đã hiểu</button></div>';
+    banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:200;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:14px max(16px,4vw) calc(14px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,sans-serif;box-shadow:0 -4px 20px rgba(0,0,0,.45)';
+  }
+  if (isAndroid || isIos) document.body.appendChild(banner);
+})();
+</script></body></html>

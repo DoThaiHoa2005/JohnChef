@@ -1,0 +1,8 @@
+@{ ViewBag.Title = "Nhập hàng"; }
+<div class="bar">
+  <div class="search grow"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Tìm mã phiếu, nhà cung cấp…"></div>
+  <a class="btn" href="/m/nguyen-lieu">Kho nguyên liệu</a><a class="btn" href="/m/nha-cung-cap">Nhà cung cấp</a>
+  <button class="btn pri" id="add"><svg class="ic"><use href="#i-plus"/></svg>Tạo phiếu nhập</button>
+</div>
+<div class="split" id="split"><div class="tbl-w"><table class="t rt"><thead><tr><th>Mã phiếu</th><th>Ngày nhập</th><th>Nhà cung cấp</th><th class="r cx">Số dòng</th><th class="r">Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody id="rows"><tr><td colspan="6"><div class="spin"></div></td></tr></tbody></table></div><aside class="dpane" id="dp"></aside></div>
+@section Scripts { <script src="~/js/receipts.js" asp-append-version="true"></script> }

@@ -1,0 +1,12 @@
+@{ ViewBag.Title = "Bàn & Order"; }
+<input id="q" class="hide" aria-hidden="true" tabindex="-1">
+<div class="legend">
+  <span><i class="dot" style="background:var(--ok)"></i>Trống</span><span><i class="dot" style="background:var(--warn)"></i>Đặt trước</span>
+  <span><i class="dot" style="background:var(--orange)"></i>Đang phục vụ</span><span><i class="dot" style="background:var(--info)"></i>Đã thanh toán (cần dọn)</span>
+</div>
+<div class="chips" id="flt"></div>
+<div id="tables" class="tables"><div class="sk" style="height:130px"></div><div class="sk" style="height:130px"></div><div class="sk" style="height:130px"></div></div>
+@section Scripts {
+<script>window.POS_CFG = @Html.Raw(ViewBag.Bank ?? "{}");</script>
+<script src="~/js/pos.js" asp-append-version="true"></script>
+}

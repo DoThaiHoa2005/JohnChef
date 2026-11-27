@@ -1,0 +1,29 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>John Chef · Mobile</title><meta name="theme-color" content="#2a1a11">
+<link rel="icon" href="/icons/favicon.png"><link rel="manifest" href="/manifest.webmanifest">
+<style>
+@@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-400.woff) format("woff")}
+@@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/fonts/inter-600.woff) format("woff")}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 600px at 20% 0,#3b2417,#150d08 70%);color:#f3e6d8;display:flex;align-items:center;justify-content:center;gap:56px;padding:20px}
+.info{max-width:340px}.info h1{margin:0 0 8px;font-size:1.7rem}.info p{color:#c9b6a3;line-height:1.55;margin:0 0 14px}
+.info a{display:inline-block;background:linear-gradient(135deg,#e8742a,#f08a3e);color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:99px}
+.info code{background:rgba(255,255,255,.08);padding:2px 7px;border-radius:7px}
+.phone{width:412px;height:min(860px,calc(100vh - 40px));border-radius:44px;border:10px solid #0b0705;box-shadow:0 0 0 2px #4a3426,0 40px 90px -20px #000;overflow:hidden;background:#faf3ea;position:relative}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+@@media(max-width:900px){.info{display:none}}
+</style></head>
+<body>
+<div class="info"><h1>John Chef · Mobile</h1>
+<p>Đây là bản xem thử ứng dụng điện thoại ngay trên máy tính. Trên điện thoại thật bạn sẽ được chuyển thẳng vào app.</p>
+<p>Điện thoại thật: mở <code id="lan">http://&lt;IP-máy-tính&gt;:5000/mobile</code> (cùng Wi-Fi) rồi chọn <b>Thêm vào màn hình chính</b>.</p>
+<a href="/" target="_top">Mở bản Web</a></div>
+<div class="phone"><iframe id="app" title="John Chef Mobile" src="/"></iframe></div>
+<script>
+// Điện thoại thật (màn hình hẹp): mở trang công khai trước
+if (matchMedia('(max-width:900px)').matches) location.replace('/');
+document.getElementById('lan').textContent = location.origin + '/mobile';
+</script></body></html>

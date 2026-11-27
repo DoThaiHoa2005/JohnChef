@@ -1,0 +1,21 @@
+@{ ViewBag.Title = "Báo cáo doanh thu"; }
+<div class="report-head"><img src="/icons/icon-192.png" alt=""><div style="flex:1"><h2>JOHN CHEF · Báo cáo doanh thu</h2><div id="rp-range" style="opacity:.85"></div></div><div class="xs" style="opacity:.8" id="rp-now"></div></div>
+<div class="bar no-print">
+  <div class="chips" id="presets" style="flex:1"></div>
+  <input class="inp" id="f" type="date" style="width:auto"><input class="inp" id="t" type="date" style="width:auto">
+  <button class="btn" id="csv">⬇ Excel (CSV)</button><button class="btn pri" id="pdf">📄 Xuất PDF</button>
+</div>
+<div class="grid g4" id="kpis"><div class="sk" style="height:96px"></div><div class="sk" style="height:96px"></div><div class="sk" style="height:96px"></div><div class="sk" style="height:96px"></div></div>
+<div class="card" style="margin-top:16px"><h3>📈 Doanh thu theo ngày</h3><div id="daily"></div></div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>💳 Theo hình thức thanh toán</h3><div id="method"></div></div>
+  <div class="card"><h3>🍽 Theo loại món</h3><div id="cat"></div></div>
+  <div class="card"><h3>🏆 Top 10 món bán chạy</h3><div id="top"></div></div>
+  <div class="card"><h3>🕒 Doanh thu theo giờ</h3><div id="hour"></div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>👥 Hiệu suất nhân viên</h3><div class="tbl-w" style="box-shadow:none"><table class="t rt"><thead><tr><th>Nhân viên</th><th class="r">Số hóa đơn</th><th class="r">Doanh thu</th></tr></thead><tbody id="staff"></tbody></table></div></div>
+<div class="card" style="margin-top:16px">
+  <h3 style="flex-wrap:wrap">📊 Thống kê theo quý <span class="no-print" style="margin-left:auto;display:flex;gap:8px"><select class="sel" id="pby" style="width:auto"><option value="nv">Theo nhân viên</option><option value="sp">Theo sản phẩm</option><option value="kh">Theo khách hàng</option></select><select class="sel" id="py" style="width:auto"></select></span></h3>
+  <div class="tbl-w" style="box-shadow:none"><table class="t rt"><thead><tr><th>Đối tượng</th><th class="r">Quý 1</th><th class="r">Quý 2</th><th class="r">Quý 3</th><th class="r">Quý 4</th><th class="r">Cả năm</th></tr></thead><tbody id="pivot"></tbody></table></div>
+</div>
+@section Scripts { <script src="~/js/charts.js" asp-append-version="true"></script><script src="~/js/reports.js" asp-append-version="true"></script> }

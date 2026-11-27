@@ -1,0 +1,19 @@
+@model E
+@using System.Text.Json
+@{
+    var js = JsonSerializer.Serialize(Model, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+}
+<div class="bar">
+  <div class="search grow"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Tìm kiếm @Model.Title.ToLower()…" autocomplete="off"></div>
+  <button class="btn" id="exp">⬇ Excel (CSV)</button>
+  @if (Model.Create) { <button class="btn pri" id="add"><svg class="ic"><use href="#i-plus"/></svg>Thêm mới</button> }
+</div>
+@if (Model.Key == "khuyen-mai")
+{
+  <div class="card sm" style="margin-bottom:14px;background:#fff8e8">💡 <b>Voucher QR (tự phát hành)</b>: sau khi khách quét QR trên hóa đơn và đánh giá, hệ thống tự cấp mã voucher theo cấu hình dòng có hình thức <b>“Voucher QR”</b>. Bạn có thể chỉnh % giảm / số tiền giảm ở đó. Nhân viên nhập hoặc quét mã khi thanh toán → tự trừ tiền và xóa mã đã dùng.</div>
+}
+<div class="tbl-w"><table class="t rt"><thead id="head"></thead><tbody id="rows"><tr><td><div class="spin"></div></td></tr></tbody></table></div>
+@section Scripts {
+<script>window.CRUD = @Html.Raw(js);</script>
+<script src="~/js/crud.js" asp-append-version="true"></script>
+}

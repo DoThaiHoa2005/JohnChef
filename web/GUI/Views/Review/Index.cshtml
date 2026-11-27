@@ -1,0 +1,52 @@
+@model object?
+@using System.Text.Json
+@{ Layout = null; var json = Model == null ? "null" : JsonSerializer.Serialize(Model, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }); }
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Đánh giá & nhận voucher · John Chef</title><meta name="theme-color" content="#1c1411"><link rel="icon" href="/icons/favicon.png">
+<link rel="stylesheet" href="~/css/app.css" asp-append-version="true"></head>
+<body class="pub rvpage">
+<partial name="_Icons" /><div class="rv" id="app"></div>
+<script src="~/lib/qr.js" asp-append-version="true"></script>
+<script src="~/js/icons.js" asp-append-version="true"></script>
+<script>
+const D = @Html.Raw(json), TOKEN = @Html.Raw(JsonSerializer.Serialize((string?)ViewBag.Token));
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => new Intl.NumberFormat('vi-VN').format(Math.round(n)) + 'đ';
+const off = v => v ? (v.loai_giam === 'phantram' ? `Giảm ${+v.gia_tri_giam}%` : `Giảm ${money(+v.gia_tri_giam)}`) : '';
+const head = `<div class="hd"><div style="font-size:2.4rem">🍽️</div><h2 style="margin:6px 0">John Chef</h2><div style="opacity:.8">Cảm ơn quý khách đã dùng bữa!</div></div>`;
+function voucher(v, expired) {
+  const code = v.ma_voucher, lab = v.loai_giam === 'phantram' ? `Giảm ${+v.gia_tri_giam}%` : `Giảm ${money(+v.gia_tri_giam)}`;
+  const q = qrcode(0, 'M'); q.addData(code); q.make();
+  return `<div class="vch"><div style="font-weight:800">🎁 VOUCHER CỦA BẠN</div><div style="font-size:1.3rem;font-weight:800">${lab} hóa đơn tiếp theo</div><div class="code">${esc(code)}</div><div class="qrb">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><div class="sm">Đưa mã / QR này cho nhân viên khi thanh toán<br>HSD: ${new Date(v.het_han).toLocaleDateString('vi-VN')}</div></div>`;
+}
+function render() {
+  const a = $('#app');
+  if (!D) { a.innerHTML = head + `<div class="card c"><div style="font-size:3rem">😕</div><h3 style="justify-content:center">Mã QR không hợp lệ</h3><p class="mut">Mã đã hết hạn hoặc không tồn tại. Vui lòng liên hệ nhân viên.</p></div>`; return; }
+  if (D.done) {
+    a.innerHTML = head + `<div class="card c" style="margin-bottom:14px"><div style="font-size:2.6rem">💛</div><h3 style="justify-content:center">Bạn đã đánh giá hóa đơn này</h3><p class="mut">Cảm ơn bạn rất nhiều!</p></div>` + (D.voucher ? voucher(D.voucher) : `<div class="card c mut">Voucher của hóa đơn này đã được sử dụng hoặc hết hạn.</div>`);
+    return;
+  }
+  const star = (name, cls = '') => `<div class="starpick ${cls}">${[5, 4, 3, 2, 1].map(i => `<input type="radio" name="${name}" id="${name}${i}" value="${i}"><label for="${name}${i}">★</label>`).join('')}</div>`;
+  a.innerHTML = head + `<div class="card" style="margin-bottom:14px"><div class="c b" style="font-size:1.05rem">Bạn thấy bữa ăn thế nào?</div><div class="c" style="margin:10px 0 4px">${star('all')}</div>
+    ${D.offer ? `<div class="c sm" style="color:var(--brand-d);font-weight:700">🎁 Đánh giá xong nhận ngay voucher ${off(D.offer)}!</div>` : ''}</div>
+    <div class="card" style="margin-bottom:14px"><h3>Đánh giá từng món <span class="xs mut" style="font-weight:500">(không bắt buộc)</span></h3>
+    ${D.lines.map((l, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)"><span>${/^(https?:|\/)/.test(l.hinh_anh || '') ? '🍽️' : esc(l.hinh_anh || '🍽️')} ${esc(l.ten_mon)}</span>${star('m' + i, 's')}</div>`).join('')}</div>
+    <div class="card"><label class="f">Nhận xét của bạn</label><textarea class="txt" id="nd" rows="3" maxlength="500" placeholder="Món ăn, phục vụ, không gian…"></textarea>
+    <label class="f" style="margin-top:12px">Tên của bạn (tuỳ chọn)</label><input class="inp" id="tk" maxlength="60"><div id="er" class="err" style="display:none;margin-top:12px"></div>
+    <button class="btn pri lg blk" id="go" style="margin-top:14px">Gửi đánh giá${D.offer ? ' & nhận voucher' : ''}</button></div>`;
+  $('#go').onclick = async () => {
+    const all = document.querySelector('input[name=all]:checked'); const er = $('#er');
+    if (!all) { er.style.display = 'block'; er.textContent = 'Vui lòng chọn số sao đánh giá chung.'; return; }
+    const ratings = D.lines.map((l, i) => { const c = document.querySelector(`input[name=m${i}]:checked`); return c ? { maMon: l.ma_mon, soSao: +c.value } : null; }).filter(Boolean);
+    $('#go').disabled = true;
+    try {
+      const r = await fetch('/api/public/review', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-JC': '1' }, body: JSON.stringify({ token: TOKEN, ratings, soSaoChung: +all.value, noiDung: $('#nd').value, tenKhach: $('#tk').value }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Có lỗi xảy ra');
+      a.innerHTML = head + `<div class="card c" style="margin-bottom:14px"><div style="font-size:2.6rem">🎉</div><h3 style="justify-content:center">Cảm ơn bạn đã đánh giá!</h3></div>` + (d.voucher ? voucher(d.voucher) : '') + `<p class="c mut xs" style="margin-top:14px">Hãy chụp màn hình để lưu lại voucher nhé 📸</p>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) { er.style.display = 'block'; er.textContent = e.message; $('#go').disabled = false; }
+  };
+}
+render();
+</script></body></html>

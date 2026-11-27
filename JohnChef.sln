@@ -1,0 +1,51 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JohnChef.Web", "web\JohnChef.Web.csproj", "{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0001}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JohnChef.Mobile", "mobile\JohnChef.Mobile\JohnChef.Mobile.csproj", "{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0010}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0002}"
+	ProjectSection(SolutionItems) = preProject
+		database\schema.sql = database\schema.sql
+		database\seed.sql = database\seed.sql
+		database\seed2.sql = database\seed2.sql
+		database\seed3.sql = database\seed3.sql
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "mobile", "mobile", "{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0004}"
+	ProjectSection(SolutionItems) = preProject
+		mobile\README.md = mobile\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0003}"
+	ProjectSection(SolutionItems) = preProject
+		README.md = README.md
+		HUONG_DAN_DEPLOY.md = HUONG_DAN_DEPLOY.md
+		docs\CAU_TRUC_DO_AN.md = docs\CAU_TRUC_DO_AN.md
+		Dockerfile = Dockerfile
+		render.yaml = render.yaml
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0010}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0010}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0010}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0010}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0010}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B1D0B4E-5C1A-4F5E-9A57-2E0A1B7C0010}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

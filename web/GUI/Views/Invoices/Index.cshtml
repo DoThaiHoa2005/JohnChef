@@ -1,0 +1,10 @@
+@{ ViewBag.Title = "Hóa đơn"; }
+<div class="bar">
+  <div class="search grow"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Tìm mã HĐ, bàn, khách, nhân viên…"></div>
+  <input class="inp" id="f" type="date" style="width:auto"><input class="inp" id="t" type="date" style="width:auto">
+  <select class="sel" id="s" style="width:auto"><option value="">Mọi trạng thái</option><option>Đã thanh toán</option><option>Đang phục vụ</option><option>Đã hủy</option></select>
+  <select class="sel" id="m" style="width:auto"><option value="">Mọi hình thức</option><option>Tiền mặt</option><option>Chuyển khoản</option><option>Thẻ</option></select>
+  <button class="btn" id="exp">⬇ Excel (CSV)</button>
+</div>
+<div class="split" id="split"><div class="tbl-w"><table class="t rt"><thead><tr><th>Mã HĐ</th><th>Thời gian</th><th>Bàn</th><th class="cx">Nhân viên</th><th class="cx">Khách</th><th class="r cx">Tổng tiền</th><th class="r cx">Giảm</th><th class="r">Thành tiền</th><th>Thanh toán</th><th>Trạng thái</th></tr></thead><tbody id="rows"><tr><td colspan="10"><div class="spin"></div></td></tr></tbody><tfoot id="foot"></tfoot></table></div><aside class="dpane" id="dp"></aside></div>
+@section Scripts { <script src="~/js/invoices.js" asp-append-version="true"></script> }

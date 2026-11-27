@@ -1,0 +1,20 @@
+# Render Blueprint — tạo dịch vụ web miễn phí từ Dockerfile
+services:
+  - type: web
+    name: johnchef
+    runtime: docker
+    plan: free
+    region: singapore          # gần Việt Nam nhất -> ping thấp
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL      # dán chuỗi kết nối Neon vào khi tạo (sync: false = nhập tay)
+        sync: false
+      - key: ADMIN_PASSWORD    # mật khẩu admin john ban đầu (>= 5 ký tự, mặc định 123456)
+        sync: false
+      - key: Bank__Id          # (tuỳ chọn) mã ngân hàng VietQR, ví dụ: vcb, mbbank, acb, tpb
+        sync: false
+      - key: Bank__Account     # (tuỳ chọn) số tài khoản nhận tiền
+        sync: false
+      - key: Bank__Name        # (tuỳ chọn) tên chủ tài khoản
+        sync: false

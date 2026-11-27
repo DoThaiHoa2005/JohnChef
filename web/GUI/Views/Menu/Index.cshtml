@@ -1,0 +1,9 @@
+@{ ViewBag.Title = "Thực đơn & công thức"; }
+<div class="bar">
+  <div class="search grow"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Tìm món…"></div>
+  <a class="btn" href="/m/loai-san-pham">Quản lý loại món</a>
+  <button class="btn pri" id="add"><svg class="ic"><use href="#i-plus"/></svg>Thêm món</button>
+</div>
+<div class="chips" id="cats"></div>
+<div class="dishes" id="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"><div class="sk" style="height:200px"></div><div class="sk" style="height:200px"></div></div>
+@section Scripts { <script src="~/js/menu.js" asp-append-version="true"></script> }

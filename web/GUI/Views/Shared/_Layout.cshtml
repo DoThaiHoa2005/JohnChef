@@ -1,0 +1,95 @@
+@using System.Security.Claims
+@{
+    var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+    var name = User.FindFirstValue(ClaimTypes.Name) ?? "";
+    var page = (string?)ViewBag.Page ?? "";
+    var items = Nav.Items.Where(n => n.Roles.Split(',').Contains(role)).ToList();
+    var roleVi = role switch { "admin" => "Quản trị viên", "quanly" => "Quản lý", _ => "Nhân viên" };
+    var mgr = role != "nhanvien";
+    var initial = name.Length > 0 ? name.Split(' ').Last()[0].ToString() : "U";
+    var shown = new HashSet<string>();
+    var isMgr = mgr;
+    var done = new HashSet<string>();
+    string Active(NavItem n) => (page == n.Key || (isMgr && n.Key == "dashboard" && page == "trang-chu")) ? "on" : "";
+}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>@ViewBag.Title · John Chef</title>
+<meta name="theme-color" content="#0a1119">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="~/css/app.css" asp-append-version="true">
+<link rel="stylesheet" href="~/css/nex.css" asp-append-version="true">
+</head>
+<body data-auth="1" data-role="@role" data-page="@(page)">
+<partial name="_Icons" />
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <a class="brand-top" href="/app"><span class="bi"><svg class="ic"><use href="#i-hat"/></svg></span><span class="bt"><b>John Chef</b><small>Smart Restaurant, Simplified</small></span></a>
+      <button class="burger" data-nav aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><h1>@ViewBag.Title</h1></div>
+      <div class="pills">
+        <label class="pill searchp"><span class="circ"><svg class="ic"><use href="#i-search"/></svg></span><input id="gs" placeholder="Tìm kiếm mọi thứ…" autocomplete="off" enterkeyhint="search"><svg class="ic flt"><use href="#i-filter"/></svg></label>
+        <span id="net" class="net"><i></i><span class="nt">Trực tuyến</span></span>
+        <a class="pill circ bell" href="/kitchen" id="bell" aria-label="Món chờ bếp"><svg class="ic"><use href="#i-bell"/></svg><b id="bellN" hidden></b></a>
+        <div class="userpill" id="userpill"><button type="button" class="up-btn"><span class="av sm">@(name.Length > 0 ? name.Split(' ').Last()[0] : 'U')</span><span class="un"><b>@name</b><small>@roleVi</small></span><svg class="ic chv"><use href="#i-chev"/></svg></button>
+          <div class="umenu"><button type="button" id="installQr" class="umi"><svg class="ic"><use href="#i-qr"/></svg>Cài app điện thoại (QR)</button><form method="post" action="/dang-xuat"><button type="submit"><svg class="ic"><use href="#i-logout"/></svg>Đăng xuất</button></form></div></div>
+      </div>
+      <div class="greet" id="greet" data-name="@(name.Split(' ').LastOrDefault())"></div>
+    </div>
+  </header>
+  <aside class="side" id="side">
+    <div class="brand"><img src="/icons/icon-192.png" alt=""><div>John Chef<small>Restaurant Suite</small></div></div>
+    <nav class="nav">
+      @foreach (var n in items)
+      {
+          if (n.Group != null)
+          {
+              if (!done.Add(n.Group)) { continue; }
+              var g = Nav.Groups.First(x => x.Key == n.Group); var gi = items.Where(x => x.Group == n.Group).ToList();
+              <div class="ng @(gi.Any(x => x.Key == page) ? "on" : "")"><button type="button" class="ni" data-fly><span class="nic"><svg class="ic"><use href="#i-@g.Icon"/></svg></span><span class="nl">@g.Label</span></button>
+                <div class="fly"><div class="fly-t">@g.Label</div>@foreach (var x in gi) { <a href="@x.Href" class="@(page == x.Key ? "on" : "")"><svg class="ic"><use href="#i-@x.Icon"/></svg>@x.Label</a> }</div></div>
+          }
+          else if (isMgr && n.Key == "trang-chu") { <a href="@n.Href" class="ni m-only @Active(n)"><span class="nic"><svg class="ic"><use href="#i-@n.Icon"/></svg></span><span class="nl">@n.Label</span></a> }
+          else if (isMgr && n.Key == "dashboard") { <a href="@n.Href" class="ni @Active(n)"><span class="nic"><svg class="ic"><use href="#i-home"/></svg></span><span class="nl">Trang chủ</span></a> }
+          else { <a href="@n.Href" class="ni @Active(n)"><span class="nic"><svg class="ic"><use href="#i-@n.Icon"/></svg></span><span class="nl">@(n.Key == "pos" ? "Bàn" : n.Key == "kitchen" ? "Bếp" : n.Key == "invoices" ? "Hóa đơn" : n.Label)</span></a> }
+      }
+    </nav>
+    <div class="rail-deco" aria-hidden="true"><svg class="plant" viewBox="0 0 150 170"><defs><linearGradient id="plg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7a46"/><stop offset="1" stop-color="#143a24"/></linearGradient></defs>
+      <path d="M30 170C20 130 28 96 52 66 66 102 58 140 30 170z" fill="url(#plg)" stroke="#e8803a" stroke-opacity=".45"/><path d="M44 170C46 132 70 104 104 92 100 132 80 158 44 170z" fill="url(#plg)" stroke="#e8803a" stroke-opacity=".35"/>
+      <path d="M26 170C6 142 4 112 14 84 34 104 40 138 26 170z" fill="url(#plg)" opacity=".9"/><path d="M52 170C56 148 78 128 112 124 108 150 88 166 52 170z" fill="#1c5a35" opacity=".85"/></svg>
+      <div class="script">Chúc ngày<br>bán thật đắt</div></div>
+    <div class="me">
+      <div class="av">@(name.Length > 0 ? name.Split(' ').Last()[0] : 'U')</div>
+      <div class="who"><b>@name</b><span>@roleVi</span></div>
+      <form id="logoutForm" method="post" action="/dang-xuat"><button title="Đăng xuất" aria-label="Đăng xuất"><svg class="ic"><use href="#i-logout"/></svg></button></form>
+    </div>
+  </aside>
+  <div class="scrim"></div>
+  <div class="main">
+    <main class="page">
+      <div class="ptitle"><h1>@ViewBag.Title</h1><span class="subDate"></span></div>
+      @RenderBody()
+    </main>
+  </div>
+</div>
+<nav class="bottom no-print">
+  <a href="/trang-chu" class="@(page == "trang-chu" ? "on" : "")"><svg class="ic"><use href="#i-home"/></svg>Trang chủ</a>
+  <a href="/pos" class="@(page == "pos" ? "on" : "")"><svg class="ic"><use href="#i-utensils"/></svg>Bàn</a>
+  <a href="/kitchen" class="@(page == "kitchen" ? "on" : "")"><svg class="ic"><use href="#i-flame"/></svg>Bếp</a>
+  <a href="/invoices" class="@(page == "invoices" ? "on" : "")"><svg class="ic"><use href="#i-receipt"/></svg>Hóa đơn</a>
+  <button data-nav><svg class="ic"><use href="#i-user"/></svg>Tài khoản</button>
+</nav>
+<script src="~/lib/qr.js" asp-append-version="true"></script>
+<script src="~/js/icons.js" asp-append-version="true"></script>
+<script src="~/js/app.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
