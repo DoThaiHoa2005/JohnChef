@@ -8,7 +8,11 @@
 
     <Grid RowDefinitions="Auto,Auto,*">
         <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource CardWarm}">
-            <Button Text="←" Clicked="OnBack" Style="{StaticResource SecondaryButton}" WidthRequest="42" HeightRequest="38" Padding="0" />
+            <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" StrokeThickness="1"
+                    BackgroundColor="{StaticResource BgWarm}" WidthRequest="40" HeightRequest="40" Padding="8">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnBack" /></Border.GestureRecognizers>
+                <Image Source="ic_back.png" Aspect="AspectFit" />
+            </Border>
             <Label Grid.Column="1" x:Name="TitleLbl" Text="Quản lý" FontSize="17" FontAttributes="Bold" VerticalOptions="Center" />
             <Button Grid.Column="2" x:Name="AddBtn" Text="+ Thêm" Clicked="OnAdd" Style="{StaticResource PrimaryButton}"
                     HeightRequest="36" FontSize="12" Padding="14,0" />

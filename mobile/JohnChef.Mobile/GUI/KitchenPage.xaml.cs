@@ -25,7 +25,8 @@ public partial class KitchenPage : ContentPage
         {
             var res = await ApiClient.Shared.GetAsync<KitchenResponse>("/api/kitchen");
             var rows = res?.Lines ?? [];
-            _all = rows.Where(x => x.TrangThai != "Đã ra").Select(x => new KitchenVm(x)).ToList();
+            _all = rows.Where(x => x.TrangThai != "Đã ra")
+                .Select(x => new KitchenVm(x, ApiClient.Shared.ResolveImageUrl(x.HinhAnh))).ToList();
             BuildFilters();
             ApplyFilter();
         }
@@ -104,7 +105,7 @@ public partial class KitchenPage : ContentPage
     async void OnRefreshing(object? sender, EventArgs e) => await LoadKitchenAsync();
     async void OnRefreshClicked(object? sender, EventArgs e) => await LoadKitchenAsync();
 
-    public sealed class KitchenVm(KitchenItemDto d)
+    public sealed class KitchenVm(KitchenItemDto d, string url)
     {
         public string MaHoaDon => d.MaHoaDon;
         public string MaMon => d.MaMon;
@@ -113,8 +114,11 @@ public partial class KitchenPage : ContentPage
         public string? GhiChu => d.GhiChu;
         public bool HasNote => !string.IsNullOrWhiteSpace(d.GhiChu);
         public string TitleText => $"{d.SoLuong}x {d.TenMon}";
-        public string StatusText => $"Trạng thái: {d.TrangThai}";
+        public string StatusText => d.TrangThai;
         public string ActionText => d.TrangThai == "Chờ" ? "Nấu" : "Đã ra";
         public Color ActionBg => d.TrangThai == "Chờ" ? Color.FromArgb("#E26D2D") : Color.FromArgb("#2F9E63");
+        public string ImageUrl => url;
+        public bool HasImage => !string.IsNullOrWhiteSpace(url);
+        public bool NoImage => string.IsNullOrWhiteSpace(url);
     }
 }

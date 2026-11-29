@@ -67,6 +67,7 @@ public sealed class OrderBillDto
 {
     [JsonPropertyName("ma_hoa_don")] public string MaHoaDon { get; set; } = "";
     [JsonPropertyName("ma_ban")] public string MaBan { get; set; } = "";
+    [JsonPropertyName("ngay_lap")] public DateTime NgayLap { get; set; }
     [JsonPropertyName("tong_tien")] public decimal TongTien { get; set; }
     [JsonPropertyName("giam_gia")] public decimal GiamGia { get; set; }
     [JsonPropertyName("thanh_tien")] public decimal ThanhTien { get; set; }
@@ -75,12 +76,15 @@ public sealed class OrderBillDto
     [JsonPropertyName("trang_thai")] public string? TrangThai { get; set; }
     [JsonPropertyName("so_ban")] public string? SoBan { get; set; }
     [JsonPropertyName("ten_khach_hang")] public string? TenKhachHang { get; set; }
+    [JsonPropertyName("kh_sdt")] public string? KhSdt { get; set; }
+    [JsonPropertyName("ghi_chu")] public string? GhiChu { get; set; }
 }
 
 public sealed class OrderLineDto
 {
     [JsonPropertyName("ma_mon")] public string MaMon { get; set; } = "";
     [JsonPropertyName("ten_mon")] public string TenMon { get; set; } = "";
+    [JsonPropertyName("hinh_anh")] public string? HinhAnh { get; set; }
     [JsonPropertyName("so_luong")] public int SoLuong { get; set; }
     [JsonPropertyName("don_gia")] public decimal DonGia { get; set; }
     [JsonPropertyName("thanh_tien")] public decimal ThanhTien { get; set; }
@@ -100,6 +104,7 @@ public sealed class KitchenItemDto
     [JsonPropertyName("so_ban")] public string SoBan { get; set; } = "";
     [JsonPropertyName("ma_mon")] public string MaMon { get; set; } = "";
     [JsonPropertyName("ten_mon")] public string TenMon { get; set; } = "";
+    [JsonPropertyName("hinh_anh")] public string? HinhAnh { get; set; }
     [JsonPropertyName("so_luong")] public int SoLuong { get; set; }
     [JsonPropertyName("trang_thai")] public string TrangThai { get; set; } = "Chờ";
     [JsonPropertyName("ghi_chu")] public string? GhiChu { get; set; }

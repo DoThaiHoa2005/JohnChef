@@ -7,7 +7,7 @@ public partial class OrderPage : ContentPage
 {
     readonly TableDto _table;
     OrderBillDto? _bill;
-    List<MenuItemDto> _menu = [];
+    List<MenuPickerVm> _menu = [];
     bool _showMenu;
 
     public OrderPage(TableDto table)
@@ -30,7 +30,7 @@ public partial class OrderPage : ContentPage
             var res = await ApiClient.Shared.GetAsync<OrderResponse>($"/api/pos/order/{_table.MaBan}");
             _bill = res?.Bill;
             var lines = res?.Lines ?? [];
-            LinesList.ItemsSource = lines.Select(x => new LineVm(x)).ToList();
+            LinesList.ItemsSource = lines.Select(x => new LineVm(x, ApiClient.Shared.ResolveImageUrl(x.HinhAnh))).ToList();
 
             if (_bill != null)
             {
@@ -61,7 +61,7 @@ public partial class OrderPage : ContentPage
         if (_showMenu && _menu.Count == 0)
         {
             var data = await ApiClient.Shared.GetAsync<PublicMenuResponse>("/api/pos/menu");
-            _menu = data?.Items ?? [];
+            _menu = (data?.Items ?? []).Select(x => new MenuPickerVm(x, ApiClient.Shared.ResolveImageUrl(x.HinhAnh))).ToList();
             MenuPickerList.ItemsSource = _menu;
         }
     }
@@ -76,7 +76,7 @@ public partial class OrderPage : ContentPage
 
     async void OnAddDish(object? sender, EventArgs e)
     {
-        if (sender is not Button { CommandParameter: MenuItemDto item }) return;
+        if (sender is not Button { CommandParameter: MenuPickerVm item }) return;
         try
         {
             await ApiClient.Shared.PostAsync("/api/pos/order", new
@@ -141,7 +141,7 @@ public partial class OrderPage : ContentPage
 
     async void OnBack(object? sender, EventArgs e) => await Navigation.PopAsync();
 
-    public sealed class LineVm(OrderLineDto d)
+    public sealed class LineVm(OrderLineDto d, string url)
     {
         public string MaMon => d.MaMon;
         public string TenMon => d.TenMon;
@@ -149,5 +149,18 @@ public partial class OrderPage : ContentPage
         public string TrangThai => d.TrangThai;
         public string QtyText => $"{d.SoLuong} x {MenuItemDto.FormatMoney(d.DonGia)}";
         public string LineTotal => MenuItemDto.FormatMoney(d.ThanhTien);
+        public string ImageUrl => url;
+        public bool HasImage => !string.IsNullOrWhiteSpace(url);
+        public bool NoImage => string.IsNullOrWhiteSpace(url);
+    }
+
+    public sealed class MenuPickerVm(MenuItemDto d, string url)
+    {
+        public string MaMon => d.MaMon;
+        public string TenMon => d.TenMon;
+        public string PriceText => d.PriceText;
+        public string ImageUrl => url;
+        public bool HasImage => !string.IsNullOrWhiteSpace(url);
+        public bool NoImage => string.IsNullOrWhiteSpace(url);
     }
 }

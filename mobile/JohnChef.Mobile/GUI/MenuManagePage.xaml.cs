@@ -23,7 +23,7 @@ public partial class MenuManagePage : ContentPage
         try
         {
             var rows = await ApiClient.Shared.GetAsync<List<MenuItemDto>>("/api/menu/items") ?? [];
-            _all = rows.Select(x => new MenuManageVm(x)).ToList();
+            _all = rows.Select(x => new MenuManageVm(x, ApiClient.Shared.ResolveImageUrl(x.HinhAnh))).ToList();
             ApplyFilter();
         }
         catch (Exception ex)
@@ -120,7 +120,7 @@ public partial class MenuManagePage : ContentPage
         }
     }
 
-    public sealed class MenuManageVm(MenuItemDto d)
+    public sealed class MenuManageVm(MenuItemDto d, string url)
     {
         public MenuItemDto Dto => d;
         public string MaMon => d.MaMon;
@@ -128,5 +128,8 @@ public partial class MenuManagePage : ContentPage
         public string TitleText => $"{d.TenMon} ({d.MaMon})";
         public string SubText => $"{d.TenLoaiSp ?? d.MaLoai} · {(d.TrangThai == 1 ? "Đang bán" : "Ngừng")}";
         public string PriceText => d.PriceText;
+        public string ImageUrl => url;
+        public bool HasImage => !string.IsNullOrWhiteSpace(url);
+        public bool NoImage => string.IsNullOrWhiteSpace(url);
     }
 }

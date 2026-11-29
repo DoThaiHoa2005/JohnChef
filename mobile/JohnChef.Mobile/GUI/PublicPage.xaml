@@ -45,16 +45,11 @@
 
                     <Label Text="NHÀ HÀNG &amp; ẨM THỰC" FontSize="11" HorizontalTextAlignment="Center"
                            TextColor="{StaticResource LuxGold}" CharacterSpacing="2.5" />
-                    <Label HorizontalTextAlignment="Center" FontSize="32" FontAttributes="Bold" LineHeight="1.1"
-                           TextColor="{StaticResource LuxText}">
-                        <Label.FormattedText>
-                            <FormattedString>
-                                <Span Text="Tinh hoa&#x0a;" />
-                                <Span Text="ẩm thực" TextColor="{StaticResource LuxGold2}" FontAttributes="Italic" />
-                                <Span Text="&#x0a;châu Âu" />
-                            </FormattedString>
-                        </Label.FormattedText>
-                    </Label>
+                    <VerticalStackLayout Spacing="0" HorizontalOptions="Center">
+                        <Label Text="Tinh hoa" FontSize="32" FontAttributes="Bold" TextColor="{StaticResource LuxText}" HorizontalTextAlignment="Center" />
+                        <Label Text="ẩm thực" FontSize="32" FontAttributes="Bold,Italic" TextColor="{StaticResource LuxGold2}" HorizontalTextAlignment="Center" />
+                        <Label Text="châu Âu" FontSize="32" FontAttributes="Bold" TextColor="{StaticResource LuxText}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
                     <Label Text="Hương vị truyền thống hòa quyện kỹ thuật hiện đại, trong không gian ấm áp, xanh mát và sang trọng."
                            FontSize="14" HorizontalTextAlignment="Center" TextColor="#D3C7B6" />
 
@@ -63,9 +58,9 @@
                         <Button Text="Đặt bàn ngay" Clicked="OnOpenBooking" Style="{StaticResource LuxGhostButton}" />
                     </HorizontalStackLayout>
 
-                    <!-- 3 chỉ số .stats -->
-                    <Border Stroke="{StaticResource LuxLine}" StrokeThickness="0,1,0,0" BackgroundColor="Transparent"
-                            Padding="0,18,0,0" Margin="0,6,0,0">
+                    <!-- 3 chỉ số .stats (dùng BoxView thay cho StrokeThickness 4 cạnh) -->
+                    <VerticalStackLayout Spacing="16" Margin="0,8,0,0">
+                        <BoxView HeightRequest="1" Color="{StaticResource LuxLine}" />
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                             <VerticalStackLayout HorizontalOptions="Center">
                                 <Label x:Name="StatItemsLbl" Text="—" FontSize="26" FontAttributes="Bold"
@@ -83,7 +78,7 @@
                                 <Label Text="quốc gia châu Âu" FontSize="12" TextColor="{StaticResource LuxMuted}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                         </Grid>
-                    </Border>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
                 <!-- Thực đơn .lx-menu -->
@@ -205,18 +200,18 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- Thanh đặt bàn nổi ở đáy khi đã chọn món giống .bk-bar -->
-        <Border Grid.Row="2" x:Name="BookingBar" IsVisible="False"
-                BackgroundColor="#14110E" Stroke="{StaticResource LuxGold}" StrokeThickness="0,1,0,0" Padding="16,10">
-            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <!-- Thanh đặt bàn nổi ở đáy khi đã chọn món giống .bk-bar (không dùng StrokeThickness 4 cạnh) -->
+        <Grid Grid.Row="2" x:Name="BookingBar" IsVisible="False" BackgroundColor="#14110E" RowDefinitions="1,Auto">
+            <BoxView Grid.Row="0" HeightRequest="1" Color="{StaticResource LuxGold}" />
+            <Grid Grid.Row="1" Padding="16,10" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                 <VerticalStackLayout VerticalOptions="Center">
                     <Label x:Name="BookCountLbl" Text="0 món" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource LuxGold2}" />
                     <Label x:Name="BookTotalLbl" Text="0đ" FontSize="12" TextColor="{StaticResource LuxText}" />
                 </VerticalStackLayout>
-                <Button Grid.Column="1" Text="Xóa" Clicked="OnClearCart" Style="{StaticResource LuxGhostButton}" HeightRequest="38" Padding="12,0" />
+                <Button Grid.Column="1" Text="Xóa" Clicked="OnClearCart" Style="{StaticResource LuxGhostButton}" HeightRequest="38" Padding="14,0" />
                 <Button Grid.Column="2" Text="Đặt bàn ngay" Clicked="OnOpenBooking" Style="{StaticResource LuxGoldButton}" HeightRequest="38" Padding="16,0" />
             </Grid>
-        </Border>
+        </Grid>
 
         <!-- Modal Đặt bàn trực tuyến giống .bk-ov trên web -->
         <Grid Grid.RowSpan="3" x:Name="BookingModal" IsVisible="False" BackgroundColor="#CC050403" Padding="16">

@@ -10,7 +10,11 @@
         <!-- Top bar -->
         <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10"
               BackgroundColor="{StaticResource CardWarm}">
-            <Button Text="←" Clicked="OnBack" Style="{StaticResource SecondaryButton}" WidthRequest="42" HeightRequest="38" Padding="0" />
+            <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" StrokeThickness="1"
+                    BackgroundColor="{StaticResource BgWarm}" WidthRequest="40" HeightRequest="40" Padding="8">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnBack" /></Border.GestureRecognizers>
+                <Image Source="ic_back.png" Aspect="AspectFit" />
+            </Border>
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                 <Label x:Name="TitleLbl" Text="Bàn" FontSize="17" FontAttributes="Bold" />
                 <Label x:Name="SubLbl" Text="Chưa có hóa đơn" FontSize="12" TextColor="{StaticResource Muted}" />
@@ -32,18 +36,25 @@
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,10">
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
-                                <Label Text="{Binding TenMon}" FontSize="15" FontAttributes="Bold" />
-                                <Label Grid.Column="1" Text="{Binding LineTotal}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
-                                <HorizontalStackLayout Grid.Row="1" Spacing="8">
-                                    <Label Text="{Binding QtyText}" FontSize="13" TextColor="{StaticResource Muted}" />
+                        <Border Style="{StaticResource CardBorder}" Padding="10" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="52,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                                <Border Grid.RowSpan="2" WidthRequest="52" HeightRequest="52" StrokeShape="RoundRectangle 12"
+                                        StrokeThickness="0" BackgroundColor="{StaticResource BgWarm2}" VerticalOptions="Center">
+                                    <Grid>
+                                        <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
+                                        <Label Text="🍲" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding NoImage}" />
+                                    </Grid>
+                                </Border>
+                                <Label Grid.Column="1" Text="{Binding TenMon}" FontSize="15" FontAttributes="Bold" MaxLines="1" LineBreakMode="TailTruncation" />
+                                <Label Grid.Column="2" Text="{Binding LineTotal}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Brand}" HorizontalTextAlignment="End" />
+                                <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                    <Label Text="{Binding QtyText}" FontSize="12" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
                                     <Border BackgroundColor="{StaticResource PriBg}" StrokeThickness="0" StrokeShape="RoundRectangle 99" Padding="8,2">
-                                        <Label Text="{Binding TrangThai}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource PriInk}" />
+                                        <Label Text="{Binding TrangThai}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource PriInk}" />
                                     </Border>
                                 </HorizontalStackLayout>
-                                <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="6">
-                                    <Button Text="-" Clicked="OnDecLine" CommandParameter="{Binding .}"
+                                <HorizontalStackLayout Grid.Row="1" Grid.Column="2" Spacing="6">
+                                    <Button Text="−" Clicked="OnDecLine" CommandParameter="{Binding .}"
                                             Style="{StaticResource SecondaryButton}" WidthRequest="32" HeightRequest="30" Padding="0" />
                                     <Button Text="+" Clicked="OnIncLine" CommandParameter="{Binding .}"
                                             Style="{StaticResource SecondaryButton}" WidthRequest="32" HeightRequest="30" Padding="0" />
@@ -62,14 +73,21 @@
                 <CollectionView Grid.Row="1" x:Name="MenuPickerList" Margin="16,4">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,8">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                    <VerticalStackLayout VerticalOptions="Center" Spacing="2">
-                                        <Label Text="{Binding TenMon}" FontSize="15" FontAttributes="Bold" />
+                            <Border Style="{StaticResource CardBorder}" Padding="10" Margin="0,0,0,8">
+                                <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="10">
+                                    <Border WidthRequest="50" HeightRequest="50" StrokeShape="RoundRectangle 12"
+                                            StrokeThickness="0" BackgroundColor="{StaticResource BgWarm2}">
+                                        <Grid>
+                                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
+                                            <Label Text="🍽️" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding NoImage}" />
+                                        </Grid>
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding TenMon}" FontSize="15" FontAttributes="Bold" MaxLines="1" LineBreakMode="TailTruncation" />
                                         <Label Text="{Binding PriceText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
                                     </VerticalStackLayout>
-                                    <Button Grid.Column="1" Text="+ Thêm" Clicked="OnAddDish" CommandParameter="{Binding .}"
-                                            Style="{StaticResource PrimaryButton}" HeightRequest="36" FontSize="12" Padding="14,0" />
+                                    <Button Grid.Column="2" Text="+ Thêm" Clicked="OnAddDish" CommandParameter="{Binding .}"
+                                            Style="{StaticResource PrimaryButton}" HeightRequest="36" FontSize="12" Padding="14,0" VerticalOptions="Center" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -78,10 +96,10 @@
             </Grid>
         </Grid>
 
-        <!-- Footer tổng tiền & Thanh toán -->
-        <Border Grid.Row="2" BackgroundColor="{StaticResource CardWarm}" Stroke="{StaticResource Line}"
-                StrokeThickness="0,1,0,0" Padding="16,12">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <!-- Footer tổng tiền & Thanh toán (dùng BoxView thay cho StrokeThickness 4 cạnh) -->
+        <Grid Grid.Row="2" BackgroundColor="{StaticResource CardWarm}" RowDefinitions="1,Auto">
+            <BoxView Grid.Row="0" HeightRequest="1" Color="{StaticResource Line}" />
+            <Grid Grid.Row="1" Padding="16,12" ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <VerticalStackLayout VerticalOptions="Center">
                     <Label Text="Thành tiền" FontSize="12" TextColor="{StaticResource Muted}" />
                     <Label x:Name="TotalLbl" Text="0đ" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
@@ -89,6 +107,6 @@
                 <Button Grid.Column="1" x:Name="PayBtn" Text="Thanh toán" Clicked="OnPayClicked"
                         Style="{StaticResource PrimaryButton}" Padding="22,0" IsEnabled="False" />
             </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </ContentPage>
