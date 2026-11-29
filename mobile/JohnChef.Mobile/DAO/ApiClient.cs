@@ -28,8 +28,9 @@ public sealed class ApiClient
         };
         _http = new HttpClient(handler)
         {
-            Timeout = TimeSpan.FromSeconds(15)
+            Timeout = TimeSpan.FromSeconds(20)
         };
+        _http.DefaultRequestHeaders.Add("X-JC", "1");
     }
 
     public string BaseUrl => _cfg.GetConfig().BaseUrl;

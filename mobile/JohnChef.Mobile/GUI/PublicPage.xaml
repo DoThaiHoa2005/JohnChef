@@ -2,12 +2,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="JohnChef.Mobile.GUI.PublicPage"
+             NavigationPage.HasNavigationBar="False"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource LuxBg}">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*,Auto">
         <!-- Header cố định giống .lx-top -->
-        <Grid Grid.Row="0" Padding="16,12" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8"
+        <Grid Grid.Row="0" Padding="14,10" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8"
               BackgroundColor="#EB0B0A09">
             <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" WidthRequest="38" HeightRequest="38"
                     BackgroundColor="{StaticResource LuxCard}">
@@ -27,17 +28,16 @@
         <ScrollView Grid.Row="1" x:Name="MainScroll">
             <VerticalStackLayout Spacing="0">
                 <!-- Hero section giống .lx-hero -->
-                <VerticalStackLayout Padding="20,24,20,30" Spacing="18" BackgroundColor="{StaticResource LuxBg}">
-                    <!-- Ảnh vòm .arch -->
-                    <Grid HorizontalOptions="Center" WidthRequest="270" HeightRequest="320">
-                        <Border StrokeShape="RoundRectangle 135,135,24,24"
+                <VerticalStackLayout Padding="20,20,20,28" Spacing="16" BackgroundColor="{StaticResource LuxBg}">
+                    <Grid HorizontalOptions="Center" WidthRequest="260" HeightRequest="305">
+                        <Border StrokeShape="RoundRectangle 130,130,24,24"
                                 Stroke="{StaticResource LuxGold}" StrokeThickness="1.2"
                                 BackgroundColor="{StaticResource LuxBg2}">
                             <Image Source="banner.jpg" Aspect="AspectFill" />
                         </Border>
-                        <Border VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,16"
+                        <Border VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,14"
                                 BackgroundColor="#CC0B0A09" Stroke="{StaticResource LuxLine}" StrokeThickness="1"
-                                StrokeShape="RoundRectangle 99" Padding="16,6">
+                                StrokeShape="RoundRectangle 99" Padding="14,6">
                             <Label Text="KHÔNG GIAN JOHN CHEF" FontSize="10" FontAttributes="Bold"
                                    TextColor="{StaticResource LuxGold2}" />
                         </Border>
@@ -45,7 +45,7 @@
 
                     <Label Text="NHÀ HÀNG &amp; ẨM THỰC" FontSize="11" HorizontalTextAlignment="Center"
                            TextColor="{StaticResource LuxGold}" CharacterSpacing="2.5" />
-                    <Label HorizontalTextAlignment="Center" FontSize="34" FontAttributes="Bold" LineHeight="1.1"
+                    <Label HorizontalTextAlignment="Center" FontSize="32" FontAttributes="Bold" LineHeight="1.1"
                            TextColor="{StaticResource LuxText}">
                         <Label.FormattedText>
                             <FormattedString>
@@ -64,7 +64,7 @@
                     </HorizontalStackLayout>
 
                     <!-- 3 chỉ số .stats -->
-                    <Border Stroke="{StaticResource LuxLine}" StrokeThickness="1,1,0,0" BackgroundColor="Transparent"
+                    <Border Stroke="{StaticResource LuxLine}" StrokeThickness="0,1,0,0" BackgroundColor="Transparent"
                             Padding="0,18,0,0" Margin="0,6,0,0">
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                             <VerticalStackLayout HorizontalOptions="Center">
@@ -87,10 +87,10 @@
                 </VerticalStackLayout>
 
                 <!-- Thực đơn .lx-menu -->
-                <VerticalStackLayout x:Name="MenuSection" Padding="16,24" Spacing="14" BackgroundColor="{StaticResource LuxBg}">
+                <VerticalStackLayout x:Name="MenuSection" Padding="14,22" Spacing="14" BackgroundColor="{StaticResource LuxBg}">
                     <Label Text="THỰC ĐƠN" FontSize="11" HorizontalTextAlignment="Center"
                            TextColor="{StaticResource LuxGold}" CharacterSpacing="2.5" />
-                    <Label HorizontalTextAlignment="Center" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource LuxText}">
+                    <Label HorizontalTextAlignment="Center" FontSize="25" FontAttributes="Bold" TextColor="{StaticResource LuxText}">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span Text="Những món " />
@@ -113,42 +113,104 @@
                                 HeightRequest="38" HorizontalOptions="Center" />
                     </VerticalStackLayout>
 
-                    <!-- Lưới món ăn 2 cột giống .lx-grid trên mobile -->
-                    <CollectionView x:Name="MenuGrid" SelectionMode="None">
-                        <CollectionView.ItemsLayout>
-                            <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="12" VerticalItemSpacing="12" />
-                        </CollectionView.ItemsLayout>
-                        <CollectionView.ItemTemplate>
+                    <!-- Lưới món ăn 2 cột dùng FlexLayout + BindableLayout để không bị collapse trong ScrollView -->
+                    <FlexLayout x:Name="MenuGrid" Wrap="Wrap" JustifyContent="SpaceBetween" AlignItems="Stretch">
+                        <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Border BackgroundColor="{StaticResource LuxCard}" Stroke="{StaticResource LuxLine}"
-                                        StrokeThickness="1" StrokeShape="RoundRectangle 20" Padding="0">
+                                <Border FlexLayout.Basis="48.5%" Margin="0,0,0,12"
+                                        BackgroundColor="{StaticResource LuxCard}" Stroke="{StaticResource LuxLine}"
+                                        StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="0">
                                     <VerticalStackLayout Spacing="0">
-                                        <Grid HeightRequest="125" BackgroundColor="{StaticResource LuxBg2}">
+                                        <Grid HeightRequest="120" BackgroundColor="{StaticResource LuxBg2}">
                                             <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
-                                            <Label Text="🍽️" FontSize="38" HorizontalOptions="Center" VerticalOptions="Center"
+                                            <Label Text="🍽️" FontSize="36" HorizontalOptions="Center" VerticalOptions="Center"
                                                    IsVisible="{Binding NoImage}" />
                                         </Grid>
-                                        <VerticalStackLayout Padding="12" Spacing="6">
+                                        <VerticalStackLayout Padding="11" Spacing="6">
                                             <Label Text="{Binding TenMon}" FontSize="14" FontAttributes="Bold"
                                                    TextColor="#F6EDDC" MaxLines="2" LineBreakMode="TailTruncation" />
-                                            <Label Text="{Binding PriceText}" FontSize="15" FontAttributes="Bold"
-                                                   TextColor="{StaticResource LuxGold2}" />
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                                                <Label Text="{Binding PriceText}" FontSize="14" FontAttributes="Bold"
+                                                       TextColor="{StaticResource LuxGold2}" VerticalOptions="Center" />
+                                                <Button Grid.Column="1" Text="{Binding AddBtnText}" Clicked="OnPickDish"
+                                                        CommandParameter="{Binding .}"
+                                                        BackgroundColor="{Binding PickBg}" TextColor="{Binding PickInk}"
+                                                        FontSize="12" FontAttributes="Bold" CornerRadius="14"
+                                                        HeightRequest="30" Padding="10,0" />
+                                            </Grid>
                                         </VerticalStackLayout>
                                     </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <!-- Giới thiệu không gian giống #about -->
+                <VerticalStackLayout Padding="18,26" Spacing="14" BackgroundColor="#100D0A">
+                    <Border StrokeShape="RoundRectangle 22" Stroke="{StaticResource LuxLine}" StrokeThickness="1" HeightRequest="210">
+                        <Image Source="banner.jpg" Aspect="AspectFill" />
+                    </Border>
+                    <Label Text="KHÔNG GIAN" FontSize="11" TextColor="{StaticResource LuxGold}" CharacterSpacing="2.5" />
+                    <Label FontSize="24" FontAttributes="Bold" TextColor="{StaticResource LuxText}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Ấm áp · Xanh mát · " />
+                                <Span Text="Sang trọng" TextColor="{StaticResource LuxGold2}" FontAttributes="Italic" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Text="Ánh đèn vàng dịu, cây xanh rủ trần, bàn gỗ ấm áp và quầy bar lấp lánh — John Chef là nơi để bạn thưởng thức trọn vẹn từng món ăn."
+                           FontSize="13" TextColor="#CFC3B2" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                        <Border BackgroundColor="#16120D" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="🥗 Nguyên liệu tươi" FontSize="13" FontAttributes="Bold" TextColor="#F6EDDC" />
+                                <Label Text="Nhập mới mỗi ngày" FontSize="11" TextColor="{StaticResource LuxMuted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="#16120D" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="👨‍🍳 Đầu bếp chuẩn Âu" FontSize="13" FontAttributes="Bold" TextColor="#F6EDDC" />
+                                <Label Text="Kỹ thuật tinh tế" FontSize="11" TextColor="{StaticResource LuxMuted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" BackgroundColor="#16120D" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="🍕 Hương vị châu Âu" FontSize="13" FontAttributes="Bold" TextColor="#F6EDDC" />
+                                <Label Text="6 quốc gia tinh tuyển" FontSize="11" TextColor="{StaticResource LuxMuted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" BackgroundColor="#16120D" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="🍷 Rượu vang tuyển" FontSize="13" FontAttributes="Bold" TextColor="#F6EDDC" />
+                                <Label Text="Kết hợp theo món" FontSize="11" TextColor="{StaticResource LuxMuted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
                 </VerticalStackLayout>
 
                 <!-- Footer giống .lx-foot -->
-                <VerticalStackLayout Padding="20,28" Spacing="10" BackgroundColor="#080706">
+                <VerticalStackLayout Padding="20,24" Spacing="8" BackgroundColor="#080706">
                     <Label Text="John Chef" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource LuxGold2}" />
                     <Label Text="Nhà hàng &amp; Ẩm thực châu Âu" FontSize="13" TextColor="{StaticResource LuxMuted}" />
                     <Label Text="Hotline: 1900 8888 · Giờ mở cửa: 10:00 – 22:30 mỗi ngày" FontSize="13" TextColor="{StaticResource LuxMuted}" />
-                    <Label Text="© John Chef" FontSize="11" TextColor="#7D7266" Margin="0,10,0,0" />
+                    <Label Text="© John Chef" FontSize="11" TextColor="#7D7266" Margin="0,8,0,0" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+
+        <!-- Thanh đặt bàn nổi ở đáy khi đã chọn món giống .bk-bar -->
+        <Border Grid.Row="2" x:Name="BookingBar" IsVisible="False"
+                BackgroundColor="#14110E" Stroke="{StaticResource LuxGold}" StrokeThickness="0,1,0,0" Padding="16,10">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label x:Name="BookCountLbl" Text="0 món" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource LuxGold2}" />
+                    <Label x:Name="BookTotalLbl" Text="0đ" FontSize="12" TextColor="{StaticResource LuxText}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="Xóa" Clicked="OnClearCart" Style="{StaticResource LuxGhostButton}" HeightRequest="38" Padding="12,0" />
+                <Button Grid.Column="2" Text="Đặt bàn ngay" Clicked="OnOpenBooking" Style="{StaticResource LuxGoldButton}" HeightRequest="38" Padding="16,0" />
+            </Grid>
+        </Border>
     </Grid>
 </ContentPage>

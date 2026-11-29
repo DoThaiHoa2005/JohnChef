@@ -114,13 +114,10 @@
                         </Label>
                     </Grid>
 
-                    <CollectionView x:Name="TopList" SelectionMode="None">
-                        <CollectionView.ItemsLayout>
-                            <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="12" VerticalItemSpacing="12" />
-                        </CollectionView.ItemsLayout>
-                        <CollectionView.ItemTemplate>
+                    <FlexLayout x:Name="TopList" Wrap="Wrap" JustifyContent="SpaceBetween" AlignItems="Stretch">
+                        <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource CardBorder}" Padding="0">
+                                <Border FlexLayout.Basis="48.5%" Margin="0,0,0,12" Style="{StaticResource CardBorder}" Padding="0">
                                     <VerticalStackLayout Spacing="0">
                                         <Grid HeightRequest="105" BackgroundColor="{StaticResource BgWarm2}">
                                             <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
@@ -136,8 +133,8 @@
                                     </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
                 </VerticalStackLayout>
             </ScrollView>
         </RefreshView>

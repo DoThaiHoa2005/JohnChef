@@ -55,7 +55,8 @@ public partial class HomePage : ContentPage
                 TodayBillsLbl.Text = $"{data.Today.Bills} hóa đơn";
             }
 
-            TopList.ItemsSource = data.Top.Select(x => new TopDishVm(x, ApiClient.Shared.ResolveImageUrl(x.HinhAnh))).ToList();
+            BindableLayout.SetItemsSource(TopList,
+                data.Top.Select(x => new TopDishVm(x, ApiClient.Shared.ResolveImageUrl(x.HinhAnh))).ToList());
         }
         catch (UnauthorizedAccessException)
         {

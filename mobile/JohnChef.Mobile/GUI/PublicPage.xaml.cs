@@ -1,4 +1,4 @@
-using JohnChef.Mobile.BUS;
+using System.ComponentModel;
 using JohnChef.Mobile.DAO;
 using JohnChef.Mobile.DTO;
 
@@ -8,6 +8,7 @@ public partial class PublicPage : ContentPage
 {
     List<MenuCategoryDto> _cats = [];
     List<PublicDishVm> _allItems = [];
+    readonly Dictionary<string, int> _cart = [];
     string _selectedCat = "all";
 
     public PublicPage()
@@ -18,7 +19,8 @@ public partial class PublicPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await LoadMenuAsync();
+        if (_allItems.Count == 0)
+            await LoadMenuAsync();
     }
 
     async Task LoadMenuAsync()
@@ -40,7 +42,7 @@ public partial class PublicPage : ContentPage
         }
         catch (Exception ex)
         {
-            MenuErrorLbl.Text = $"Không tải được thực đơn từ {ApiClient.Shared.BaseUrl}\n{ex.Message}";
+            MenuErrorLbl.Text = $"Không tải được thực đơn.\n{ex.Message}";
             MenuErrorBox.IsVisible = true;
         }
         finally
@@ -87,9 +89,39 @@ public partial class PublicPage : ContentPage
 
     void ApplyFilter()
     {
-        MenuGrid.ItemsSource = _selectedCat == "all"
+        var items = _selectedCat == "all"
             ? _allItems
             : _allItems.Where(i => i.MaLoai == _selectedCat).ToList();
+        BindableLayout.SetItemsSource(MenuGrid, items);
+    }
+
+    void OnPickDish(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: PublicDishVm vm }) return;
+        _cart[vm.MaMon] = _cart.TryGetValue(vm.MaMon, out var q) ? q + 1 : 1;
+        vm.Qty = _cart[vm.MaMon];
+        RefreshBookingBar();
+    }
+
+    void OnClearCart(object? sender, EventArgs e)
+    {
+        _cart.Clear();
+        foreach (var it in _allItems) it.Qty = 0;
+        RefreshBookingBar();
+    }
+
+    void RefreshBookingBar()
+    {
+        var count = _cart.Values.Sum();
+        if (count == 0)
+        {
+            BookingBar.IsVisible = false;
+            return;
+        }
+        var total = _cart.Sum(kv => (_allItems.FirstOrDefault(x => x.MaMon == kv.Key)?.GiaBan ?? 0m) * kv.Value);
+        BookCountLbl.Text = $"{count} món đã chọn";
+        BookTotalLbl.Text = $"Tạm tính: {MenuItemDto.FormatMoney(total)}";
+        BookingBar.IsVisible = true;
     }
 
     async void OnScrollToMenu(object? sender, EventArgs e)
@@ -99,12 +131,20 @@ public partial class PublicPage : ContentPage
     {
         var name = await DisplayPromptAsync("Đặt bàn John Chef", "Họ tên của bạn:", "Tiếp tục", "Hủy", "Nguyễn Văn A");
         if (string.IsNullOrWhiteSpace(name)) return;
-        var phone = await DisplayPromptAsync("Đặt bàn John Chef", "Số điện thoại liên hệ:", "Đặt bàn", "Hủy", "0901234567", keyboard: Keyboard.Telephone);
+        var phone = await DisplayPromptAsync("Đặt bàn John Chef", "Số điện thoại liên hệ:", "Tiếp tục", "Hủy", "0901234567", keyboard: Keyboard.Telephone);
         if (string.IsNullOrWhiteSpace(phone)) return;
-        var guestsStr = await DisplayPromptAsync("Đặt bàn John Chef", "Số người (mặc định 2):", "Xác nhận", "Hủy", "2", initialValue: "2", keyboard: Keyboard.Numeric);
+        var guestsStr = await DisplayPromptAsync("Đặt bàn John Chef", "Số người (1 - 20):", "Đặt bàn", "Hủy", "2", initialValue: "2", keyboard: Keyboard.Numeric);
+        if (guestsStr == null) return;
         int.TryParse(guestsStr, out var guests);
         if (guests <= 0) guests = 2;
 
+        // Giờ đến mặc định hợp lệ (10:00 - 21:30, trước ít nhất 30 phút)
+        var targetTime = DateTime.Now.AddMinutes(45);
+        if (targetTime.Hour < 10) targetTime = DateTime.Today.AddHours(11);
+        else if (targetTime.Hour > 21 || (targetTime.Hour == 21 && targetTime.Minute > 30))
+            targetTime = DateTime.Today.AddDays(1).AddHours(11);
+
+        var items = _cart.Select(kv => new { maMon = kv.Key, soLuong = kv.Value }).ToArray();
         try
         {
             await ApiClient.Shared.PostAsync("/api/public/book", new
@@ -112,11 +152,12 @@ public partial class PublicPage : ContentPage
                 ten = name.Trim(),
                 sdt = phone.Trim(),
                 soNguoi = guests,
-                gioDen = DateTime.Now.AddHours(1).ToString("yyyy-MM-ddTHH:mm"),
+                gioDen = targetTime.ToString("yyyy-MM-ddTHH:mm"),
                 ghiChu = "Đặt từ ứng dụng di động",
-                items = Array.Empty<object>()
+                items
             });
-            await DisplayAlert("Đặt bàn thành công", $"Cảm ơn {name}! Nhà hàng đã ghi nhận yêu cầu đặt bàn cho {guests} khách.", "Đóng");
+            OnClearCart(null, EventArgs.Empty);
+            await DisplayAlert("Đặt bàn thành công", $"Cảm ơn {name}! Nhà hàng đã ghi nhận đặt bàn lúc {targetTime:HH:mm dd/MM} cho {guests} khách.", "Đóng");
         }
         catch (Exception ex)
         {
@@ -129,14 +170,35 @@ public partial class PublicPage : ContentPage
 
     async void OnRetryLoad(object? sender, EventArgs e) => await LoadMenuAsync();
 
-    public sealed class PublicDishVm(MenuItemDto dto, string resolvedUrl)
+    public sealed class PublicDishVm(MenuItemDto dto, string resolvedUrl) : INotifyPropertyChanged
     {
+        int _qty;
+        public event PropertyChangedEventHandler? PropertyChanged;
+
         public string MaMon => dto.MaMon;
         public string MaLoai => dto.MaLoai;
         public string TenMon => dto.TenMon;
+        public decimal GiaBan => dto.GiaBan;
         public string PriceText => dto.PriceText;
         public string ImageUrl => resolvedUrl;
         public bool HasImage => !string.IsNullOrWhiteSpace(resolvedUrl);
         public bool NoImage => string.IsNullOrWhiteSpace(resolvedUrl);
+
+        public int Qty
+        {
+            get => _qty;
+            set
+            {
+                if (_qty == value) return;
+                _qty = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AddBtnText)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PickBg)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PickInk)));
+            }
+        }
+
+        public string AddBtnText => _qty > 0 ? $"✓ {_qty}" : "+ Chọn";
+        public Color PickBg => _qty > 0 ? Color.FromArgb("#D9B868") : Color.FromArgb("#2A2218");
+        public Color PickInk => _qty > 0 ? Color.FromArgb("#1A1307") : Color.FromArgb("#E8CB87");
     }
 }
