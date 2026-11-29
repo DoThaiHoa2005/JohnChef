@@ -312,6 +312,6 @@ document.addEventListener('click', e => {
   draw();
 });
 
-window.JC = { fold, rank, sidePane, imgFail, pref, setPref, beep, ic: (n, c) => Ico.ic(n, c), ico: Ico, $, $$, esc, money, num, dt, date, uid, debounce, todayStr, bus, api, toast, modal, confirm: confirmBox, food, catEmoji, stars, qr, csv, printReceipt, printNow, get printing() { return printing; }, scan, init, sync, pending: obAll, updateNet, get online() { return online; }, checkNet };
+window.JC = { fold, rank, sidePane, imgFail, pref, setPref, beep, ic: (n, c) => Ico.ic(n, c), ico: Ico, $, $$, esc, money, num, dt, date, uid, debounce, todayStr, bus, api, toast, modal, confirm: confirmBox, food, catEmoji, stars, qr, csv, printReceipt, printNow, isWebView, get printing() { return printing; }, scan, init, sync, pending: obAll, updateNet, get online() { return online; }, checkNet };
 document.addEventListener('DOMContentLoaded', init);
 })();
