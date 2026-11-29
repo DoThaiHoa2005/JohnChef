@@ -23,7 +23,8 @@ public partial class KitchenPage : ContentPage
     {
         try
         {
-            var rows = await ApiClient.Shared.GetAsync<List<KitchenItemDto>>("/api/kitchen") ?? [];
+            var res = await ApiClient.Shared.GetAsync<KitchenResponse>("/api/kitchen");
+            var rows = res?.Lines ?? [];
             _all = rows.Where(x => x.TrangThai != "Đã ra").Select(x => new KitchenVm(x)).ToList();
             BuildFilters();
             ApplyFilter();

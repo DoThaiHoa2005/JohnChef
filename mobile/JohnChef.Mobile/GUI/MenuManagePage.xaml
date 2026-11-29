@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.MenuManagePage"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource CardWarm}">
+            <Button Text="←" Clicked="OnBack" Style="{StaticResource SecondaryButton}" WidthRequest="42" HeightRequest="38" Padding="0" />
+            <Label Grid.Column="1" Text="Thực đơn &amp; giá" FontSize="17" FontAttributes="Bold" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="+ Thêm" Clicked="OnAdd" Style="{StaticResource PrimaryButton}" HeightRequest="36" FontSize="12" Padding="14,0" />
+        </Grid>
+
+        <Border Grid.Row="1" Margin="16,10,16,8" Style="{StaticResource InputBorder}">
+            <Entry x:Name="SearchEntry" Placeholder="Tìm tên món, mã món..." TextChanged="OnSearchChanged" />
+        </Border>
+
+        <RefreshView Grid.Row="2" x:Name="RefreshCtrl" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
+            <CollectionView x:Name="ItemsList" Margin="16,0,16,16">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="3">
+                                    <Label Text="{Binding TitleText}" FontSize="15" FontAttributes="Bold" />
+                                    <Label Text="{Binding SubText}" FontSize="12" TextColor="{StaticResource Muted}" />
+                                    <Label Text="{Binding PriceText}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
+                                </VerticalStackLayout>
+                                <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                    <Button Text="Sửa" Clicked="OnEdit" CommandParameter="{Binding .}"
+                                            Style="{StaticResource SecondaryButton}" HeightRequest="34" FontSize="12" Padding="10,0" />
+                                    <Button Text="Xóa" Clicked="OnDelete" CommandParameter="{Binding .}"
+                                            BackgroundColor="{StaticResource BadBg}" TextColor="{StaticResource BadInk}"
+                                            FontSize="12" FontAttributes="Bold" CornerRadius="10" HeightRequest="34" Padding="10,0" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

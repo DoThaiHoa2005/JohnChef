@@ -62,6 +62,12 @@ public sealed class ApiClient
         await EnsureSuccess(res);
     }
 
+    public async Task DeleteAsync(string path, CancellationToken ct = default)
+    {
+        using var res = await _http.DeleteAsync(BaseUrl + path, ct);
+        await EnsureSuccess(res);
+    }
+
     public void ClearCookies()
     {
         if (Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri))

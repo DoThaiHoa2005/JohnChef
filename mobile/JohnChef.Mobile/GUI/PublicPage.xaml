@@ -129,15 +129,20 @@
                                         <VerticalStackLayout Padding="11" Spacing="6">
                                             <Label Text="{Binding TenMon}" FontSize="14" FontAttributes="Bold"
                                                    TextColor="#F6EDDC" MaxLines="2" LineBreakMode="TailTruncation" />
-                                            <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
-                                                <Label Text="{Binding PriceText}" FontSize="14" FontAttributes="Bold"
-                                                       TextColor="{StaticResource LuxGold2}" VerticalOptions="Center" />
-                                                <Button Grid.Column="1" Text="{Binding AddBtnText}" Clicked="OnPickDish"
+                                            <Label Text="{Binding PriceText}" FontSize="14" FontAttributes="Bold"
+                                                   TextColor="{StaticResource LuxGold2}" />
+                                            <HorizontalStackLayout Spacing="6" HorizontalOptions="End" Margin="0,2,0,0">
+                                                <Button Text="−" Clicked="OnRemoveDish" CommandParameter="{Binding .}"
+                                                        IsVisible="{Binding HasQty}"
+                                                        BackgroundColor="#2A2218" TextColor="{StaticResource LuxGold2}"
+                                                        FontSize="14" FontAttributes="Bold" CornerRadius="14"
+                                                        WidthRequest="30" HeightRequest="30" Padding="0" />
+                                                <Button Text="{Binding AddBtnText}" Clicked="OnPickDish"
                                                         CommandParameter="{Binding .}"
                                                         BackgroundColor="{Binding PickBg}" TextColor="{Binding PickInk}"
                                                         FontSize="12" FontAttributes="Bold" CornerRadius="14"
                                                         HeightRequest="30" Padding="10,0" />
-                                            </Grid>
+                                            </HorizontalStackLayout>
                                         </VerticalStackLayout>
                                     </VerticalStackLayout>
                                 </Border>
@@ -212,5 +217,69 @@
                 <Button Grid.Column="2" Text="Đặt bàn ngay" Clicked="OnOpenBooking" Style="{StaticResource LuxGoldButton}" HeightRequest="38" Padding="16,0" />
             </Grid>
         </Border>
+
+        <!-- Modal Đặt bàn trực tuyến giống .bk-ov trên web -->
+        <Grid Grid.RowSpan="3" x:Name="BookingModal" IsVisible="False" BackgroundColor="#CC050403" Padding="16">
+            <Border VerticalOptions="Center" BackgroundColor="#14110E" Stroke="{StaticResource LuxGold}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 22" Padding="20">
+                <ScrollView MaximumHeightRequest="560">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Đặt bàn &amp; gọi món trước" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource LuxGold2}" />
+                            <Button Grid.Column="1" Text="✕" Clicked="OnCloseBooking" BackgroundColor="Transparent"
+                                    TextColor="{StaticResource LuxMuted}" FontSize="18" WidthRequest="36" HeightRequest="36" Padding="0" />
+                        </Grid>
+
+                        <Label x:Name="BkSummaryLbl" Text="Chưa chọn món trước (chỉ đặt bàn)" FontSize="12" TextColor="{StaticResource LuxMuted}" />
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Họ tên *" FontSize="12" TextColor="{StaticResource LuxMuted}" />
+                            <Border BackgroundColor="#1B1712" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="10,2">
+                                <Entry x:Name="BkNameEntry" Placeholder="Nguyễn Văn A" TextColor="{StaticResource LuxText}" PlaceholderColor="#6D6358" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Số điện thoại *" FontSize="12" TextColor="{StaticResource LuxMuted}" />
+                            <Border BackgroundColor="#1B1712" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="10,2">
+                                <Entry x:Name="BkPhoneEntry" Placeholder="0901234567" Keyboard="Telephone" TextColor="{StaticResource LuxText}" PlaceholderColor="#6D6358" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Số người" FontSize="12" TextColor="{StaticResource LuxMuted}" />
+                                <Border BackgroundColor="#1B1712" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="10,2">
+                                    <Entry x:Name="BkGuestsEntry" Text="2" Keyboard="Numeric" TextColor="{StaticResource LuxText}" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Giờ đến (10:00-21:30)" FontSize="12" TextColor="{StaticResource LuxMuted}" />
+                                <Border BackgroundColor="#1B1712" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="6,2">
+                                    <TimePicker x:Name="BkTimePicker" TextColor="{StaticResource LuxText}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Ngày đến" FontSize="12" TextColor="{StaticResource LuxMuted}" />
+                            <Border BackgroundColor="#1B1712" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="10,2">
+                                <DatePicker x:Name="BkDatePicker" TextColor="{StaticResource LuxText}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Ghi chú" FontSize="12" TextColor="{StaticResource LuxMuted}" />
+                            <Border BackgroundColor="#1B1712" Stroke="{StaticResource LuxLine}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="10,2">
+                                <Entry x:Name="BkNoteEntry" Placeholder="Bàn gần cửa sổ, ghế trẻ em..." TextColor="{StaticResource LuxText}" PlaceholderColor="#6D6358" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Button x:Name="BkSubmitBtn" Text="Xác nhận đặt bàn" Clicked="OnSubmitBooking"
+                                Style="{StaticResource LuxGoldButton}" Margin="0,6,0,0" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

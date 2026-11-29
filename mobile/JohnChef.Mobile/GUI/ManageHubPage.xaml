@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.ManageHubPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,18,16,28" Spacing="14">
+            <Label Text="Quản lý hệ thống" Style="{StaticResource PageTitle}" />
+            <Label x:Name="RoleSubLbl" Text="Đầy đủ chức năng như trên Web" Style="{StaticResource MutedLabel}" FontSize="13" />
+
+            <!-- Nhóm Kinh doanh -->
+            <Label Text="KINH DOANH &amp; BÁO CÁO" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Muted}" Margin="0,6,0,0" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnMenuManage" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="📖 Thực đơn &amp; giá" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Thêm, sửa, ẩn/hiện món" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnReports" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="📊 Báo cáo doanh thu" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Doanh thu, chi phí, lãi" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnInvoices" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="🧾 Tra cứu hóa đơn" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Tìm kiếm &amp; xem chi tiết hóa đơn" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Nhóm Kho -->
+            <Label Text="KHO &amp; NHẬP HÀNG" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Muted}" Margin="0,6,0,0" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnReceipts" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="📥 Phiếu nhập hàng" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Xem &amp; hủy phiếu nhập" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="nguyen-lieu" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="📦 Nguyên vật liệu" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Tồn kho &amp; định mức" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="nha-cung-cap" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="🚚 Nhà cung cấp" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Danh sách đối tác cung cấp nguyên liệu" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Nhóm Khách hàng & Ưu đãi -->
+            <Label Text="KHÁCH HÀNG &amp; ƯU ĐÃI" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Muted}" Margin="0,6,0,0" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="khach-hang" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="👥 Khách hàng" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Điểm tích lũy &amp; SĐT" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="khuyen-mai" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="🏷️ Voucher" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Mã giảm giá &amp; CTKM" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="voucher-qr" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="📱 Voucher QR" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Voucher QR đã phát" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="danh-gia" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="⭐ Đánh giá" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Phản hồi khách hàng" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Nhóm Cài đặt -->
+            <Label Text="CÀI ĐẶT &amp; PHÂN QUYỀN" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Muted}" Margin="0,6,0,0" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="nhan-vien" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="🪪 Nhân viên" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Hồ sơ &amp; vai trò" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" x:Name="AccountAdminCard" IsVisible="False" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="tai-khoan" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="🛡️ Tài khoản" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Cấp tài khoản &amp; quyền" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="ban" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="🪑 Cấu hình bàn" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Số bàn &amp; số chỗ" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCrud" CommandParameter="loai-san-pham" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="📋 Loại món" FontSize="14" FontAttributes="Bold" />
+                        <Label Text="Nhóm thực đơn" FontSize="11" TextColor="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

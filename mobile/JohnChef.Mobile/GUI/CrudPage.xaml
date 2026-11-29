@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.CrudPage"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource CardWarm}">
+            <Button Text="←" Clicked="OnBack" Style="{StaticResource SecondaryButton}" WidthRequest="42" HeightRequest="38" Padding="0" />
+            <Label Grid.Column="1" x:Name="TitleLbl" Text="Quản lý" FontSize="17" FontAttributes="Bold" VerticalOptions="Center" />
+            <Button Grid.Column="2" x:Name="AddBtn" Text="+ Thêm" Clicked="OnAdd" Style="{StaticResource PrimaryButton}"
+                    HeightRequest="36" FontSize="12" Padding="14,0" />
+        </Grid>
+
+        <Border Grid.Row="1" Margin="16,10,16,8" Style="{StaticResource InputBorder}">
+            <Entry x:Name="SearchEntry" Placeholder="Tìm kiếm..." ReturnType="Search" Completed="OnSearch" />
+        </Border>
+
+        <RefreshView Grid.Row="2" x:Name="RefreshCtrl" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
+            <CollectionView x:Name="RowsList" Margin="16,0,16,16">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" Padding="40" Spacing="8">
+                        <Label Text="📋" FontSize="38" HorizontalTextAlignment="Center" />
+                        <Label Text="Không có dữ liệu" FontSize="15" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Padding="14" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="3">
+                                    <Label Text="{Binding TitleText}" FontSize="15" FontAttributes="Bold" />
+                                    <Label Text="{Binding SubText}" FontSize="12" TextColor="{StaticResource Muted}" MaxLines="3" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Xóa" Clicked="OnDelete" CommandParameter="{Binding .}"
+                                        IsVisible="{Binding CanDelete}"
+                                        BackgroundColor="{StaticResource BadBg}" TextColor="{StaticResource BadInk}"
+                                        FontSize="12" FontAttributes="Bold" CornerRadius="10" HeightRequest="34" Padding="12,0"
+                                        VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

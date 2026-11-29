@@ -8,12 +8,14 @@
        Shell.TabBarTitleColor="{StaticResource Brand}"
        Shell.TabBarUnselectedColor="{StaticResource Muted}">
 
-    <TabBar>
-        <ShellContent Title="Trang chủ" Route="home" ContentTemplate="{DataTemplate gui:HomePage}" />
-        <ShellContent Title="Bàn" Route="pos" ContentTemplate="{DataTemplate gui:PosPage}" />
-        <ShellContent Title="Bếp" Route="kitchen" ContentTemplate="{DataTemplate gui:KitchenPage}" />
-        <ShellContent Title="Hóa đơn" Route="invoices" ContentTemplate="{DataTemplate gui:InvoicesPage}" />
-        <ShellContent Title="Tài khoản" Route="account" ContentTemplate="{DataTemplate gui:AccountPage}" />
+    <TabBar x:Name="MainTabBar">
+        <ShellContent x:Name="HomeTab" Title="Trang chủ" Route="home" Icon="ic_home.png" ContentTemplate="{DataTemplate gui:HomePage}" />
+        <ShellContent x:Name="DashboardTab" Title="Tổng quan" Route="dashboard" Icon="ic_home.png" ContentTemplate="{DataTemplate gui:DashboardPage}" />
+        <ShellContent Title="Bàn" Route="pos" Icon="ic_utensils.png" ContentTemplate="{DataTemplate gui:PosPage}" />
+        <ShellContent Title="Bếp" Route="kitchen" Icon="ic_flame.png" ContentTemplate="{DataTemplate gui:KitchenPage}" />
+        <ShellContent x:Name="InvoicesTab" Title="Hóa đơn" Route="invoices" Icon="ic_receipt.png" ContentTemplate="{DataTemplate gui:InvoicesPage}" />
+        <ShellContent x:Name="ManageTab" Title="Quản lý" Route="manage" Icon="ic_grid.png" ContentTemplate="{DataTemplate gui:ManageHubPage}" />
+        <ShellContent Title="Tài khoản" Route="account" Icon="ic_user.png" ContentTemplate="{DataTemplate gui:AccountPage}" />
     </TabBar>
 
 </Shell>

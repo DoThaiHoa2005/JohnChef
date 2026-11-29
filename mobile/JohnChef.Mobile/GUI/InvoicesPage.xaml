@@ -6,9 +6,11 @@
              BackgroundColor="{StaticResource BgWarm}">
 
     <Grid RowDefinitions="Auto,Auto,*">
-        <Grid Grid.Row="0" Padding="16,14,16,8" ColumnDefinitions="*,Auto">
-            <Label Text="Hóa đơn" Style="{StaticResource PageTitle}" />
-            <Button Grid.Column="1" Text="↻ Làm mới" Clicked="OnRefreshClicked"
+        <Grid Grid.Row="0" Padding="16,14,16,8" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <Button x:Name="BackBtn" Text="←" Clicked="OnBack" IsVisible="False"
+                    Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="36" Padding="0" />
+            <Label Grid.Column="1" Text="Hóa đơn" Style="{StaticResource PageTitle}" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="↻ Làm mới" Clicked="OnRefreshClicked"
                     Style="{StaticResource SecondaryButton}" HeightRequest="36" FontSize="12" Padding="12,0" />
         </Grid>
 

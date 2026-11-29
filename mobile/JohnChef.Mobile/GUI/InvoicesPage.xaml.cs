@@ -13,6 +13,7 @@ public partial class InvoicesPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        BackBtn.IsVisible = Navigation.NavigationStack.Count > 1;
         await LoadInvoicesAsync();
     }
 
@@ -41,6 +42,7 @@ public partial class InvoicesPage : ContentPage
     async void OnRefreshing(object? sender, EventArgs e) => await LoadInvoicesAsync();
     async void OnRefreshClicked(object? sender, EventArgs e) => await LoadInvoicesAsync();
     async void OnSearchCompleted(object? sender, EventArgs e) => await LoadInvoicesAsync();
+    async void OnBack(object? sender, EventArgs e) => await Navigation.PopAsync();
 
     public sealed class InvoiceVm(InvoiceDto d)
     {

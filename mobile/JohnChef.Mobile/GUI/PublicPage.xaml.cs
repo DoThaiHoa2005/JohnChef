@@ -103,6 +103,18 @@ public partial class PublicPage : ContentPage
         RefreshBookingBar();
     }
 
+    void OnRemoveDish(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: PublicDishVm vm }) return;
+        if (!_cart.TryGetValue(vm.MaMon, out var q) || q <= 1)
+            _cart.Remove(vm.MaMon);
+        else
+            _cart[vm.MaMon] = q - 1;
+
+        vm.Qty = _cart.TryGetValue(vm.MaMon, out var next) ? next : 0;
+        RefreshBookingBar();
+    }
+
     void OnClearCart(object? sender, EventArgs e)
     {
         _cart.Clear();
@@ -127,41 +139,78 @@ public partial class PublicPage : ContentPage
     async void OnScrollToMenu(object? sender, EventArgs e)
         => await MainScroll.ScrollToAsync(MenuSection, ScrollToPosition.Start, true);
 
-    async void OnOpenBooking(object? sender, EventArgs e)
+    void OnOpenBooking(object? sender, EventArgs e)
     {
-        var name = await DisplayPromptAsync("Đặt bàn John Chef", "Họ tên của bạn:", "Tiếp tục", "Hủy", "Nguyễn Văn A");
-        if (string.IsNullOrWhiteSpace(name)) return;
-        var phone = await DisplayPromptAsync("Đặt bàn John Chef", "Số điện thoại liên hệ:", "Tiếp tục", "Hủy", "0901234567", keyboard: Keyboard.Telephone);
-        if (string.IsNullOrWhiteSpace(phone)) return;
-        var guestsStr = await DisplayPromptAsync("Đặt bàn John Chef", "Số người (1 - 20):", "Đặt bàn", "Hủy", "2", initialValue: "2", keyboard: Keyboard.Numeric);
-        if (guestsStr == null) return;
-        int.TryParse(guestsStr, out var guests);
+        var def = DateTime.Now.AddMinutes(45);
+        if (def.Hour < 10) def = DateTime.Today.AddHours(11);
+        else if (def.Hour > 21 || (def.Hour == 21 && def.Minute > 30))
+            def = DateTime.Today.AddDays(1).AddHours(11);
+
+        BkDatePicker.MinimumDate = DateTime.Today;
+        BkDatePicker.MaximumDate = DateTime.Today.AddDays(30);
+        BkDatePicker.Date = def.Date;
+        BkTimePicker.Time = new TimeSpan(def.Hour, def.Minute, 0);
+
+        var cnt = _cart.Values.Sum();
+        if (cnt > 0)
+        {
+            var total = _cart.Sum(kv => (_allItems.FirstOrDefault(x => x.MaMon == kv.Key)?.GiaBan ?? 0m) * kv.Value);
+            BkSummaryLbl.Text = $"Đã chọn {cnt} món trước · Tạm tính {MenuItemDto.FormatMoney(total)}";
+        }
+        else
+        {
+            BkSummaryLbl.Text = "Chưa chọn món trước (chỉ đặt bàn)";
+        }
+
+        BookingModal.IsVisible = true;
+    }
+
+    void OnCloseBooking(object? sender, EventArgs e) => BookingModal.IsVisible = false;
+
+    async void OnSubmitBooking(object? sender, EventArgs e)
+    {
+        var name = BkNameEntry.Text?.Trim() ?? "";
+        var phone = BkPhoneEntry.Text?.Trim() ?? "";
+        int.TryParse(BkGuestsEntry.Text, out var guests);
         if (guests <= 0) guests = 2;
 
-        // Giờ đến mặc định hợp lệ (10:00 - 21:30, trước ít nhất 30 phút)
-        var targetTime = DateTime.Now.AddMinutes(45);
-        if (targetTime.Hour < 10) targetTime = DateTime.Today.AddHours(11);
-        else if (targetTime.Hour > 21 || (targetTime.Hour == 21 && targetTime.Minute > 30))
-            targetTime = DateTime.Today.AddDays(1).AddHours(11);
+        if (name.Length < 2)
+        {
+            await DisplayAlert("Thiếu thông tin", "Vui lòng nhập họ tên.", "Đóng");
+            return;
+        }
+        if (phone.Length < 9)
+        {
+            await DisplayAlert("Thiếu thông tin", "Vui lòng nhập số điện thoại hợp lệ.", "Đóng");
+            return;
+        }
 
+        var dt = BkDatePicker.Date.Date + BkTimePicker.Time;
         var items = _cart.Select(kv => new { maMon = kv.Key, soLuong = kv.Value }).ToArray();
+        BkSubmitBtn.IsEnabled = false;
         try
         {
             await ApiClient.Shared.PostAsync("/api/public/book", new
             {
-                ten = name.Trim(),
-                sdt = phone.Trim(),
+                ten = name,
+                sdt = phone,
                 soNguoi = guests,
-                gioDen = targetTime.ToString("yyyy-MM-ddTHH:mm"),
-                ghiChu = "Đặt từ ứng dụng di động",
+                gioDen = dt.ToString("yyyy-MM-ddTHH:mm"),
+                ghiChu = BkNoteEntry.Text?.Trim() ?? "",
                 items
             });
+            BookingModal.IsVisible = false;
             OnClearCart(null, EventArgs.Empty);
-            await DisplayAlert("Đặt bàn thành công", $"Cảm ơn {name}! Nhà hàng đã ghi nhận đặt bàn lúc {targetTime:HH:mm dd/MM} cho {guests} khách.", "Đóng");
+            BkNoteEntry.Text = "";
+            await DisplayAlert("Đặt bàn thành công", $"Cảm ơn {name}! Nhà hàng đã ghi nhận lịch hẹn lúc {dt:HH:mm dd/MM} cho {guests} khách.", "Đóng");
         }
         catch (Exception ex)
         {
             await DisplayAlert("Không thể đặt bàn", ex.Message, "Đóng");
+        }
+        finally
+        {
+            BkSubmitBtn.IsEnabled = true;
         }
     }
 
@@ -191,13 +240,15 @@ public partial class PublicPage : ContentPage
             {
                 if (_qty == value) return;
                 _qty = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasQty)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AddBtnText)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PickBg)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PickInk)));
             }
         }
 
-        public string AddBtnText => _qty > 0 ? $"✓ {_qty}" : "+ Chọn";
+        public bool HasQty => _qty > 0;
+        public string AddBtnText => _qty > 0 ? $"✓ {_qty} +" : "+ Chọn";
         public Color PickBg => _qty > 0 ? Color.FromArgb("#D9B868") : Color.FromArgb("#2A2218");
         public Color PickInk => _qty > 0 ? Color.FromArgb("#1A1307") : Color.FromArgb("#E8CB87");
     }
