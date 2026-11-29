@@ -19,7 +19,7 @@ async function ob(mode, fn) { const db = await idb(); return new Promise((res, r
 const obAll = () => ob('readonly', s => s.getAll()).then(r => r || []).catch(() => []);
 const obPut = it => ob('readwrite', s => s.put(it)), obDel = id => ob('readwrite', s => s.delete(id));
 
-let online = true, syncing = false;
+let online = true, syncing = false, printing = false;
 /* Kiểm tra mạng THẬT bằng /healthz (navigator.onLine hay báo sai trên Windows/VPN/Docker) */
 async function ping() {
   for (let i = 0; i < 2; i++) {   // thử 2 lần (10s mỗi lần) để server khởi động chậm không bị coi là mất mạng
@@ -29,7 +29,7 @@ async function ping() {
   }
   return false;
 }
-async function checkNet() { const was = online; online = await ping(); updateNet(); if (online && !was) { sync(); bus.emit('online'); } return online; }
+async function checkNet() { if (printing) return online; const was = online; online = await ping(); updateNet(); if (online && !was) { sync(); bus.emit('online'); } return online; }
 async function updateNet() {
   const n = $('#net'); if (!n) return;
   const c = (await obAll()).length;
@@ -145,11 +145,29 @@ function csv(rows, cols, name) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })), download: name + '.csv' });
   document.body.appendChild(a); a.click(); a.remove();
 }
+/* In: tạm dừng ping/đồng bộ nền, chờ ảnh tải xong (tối đa 4s) rồi mới mở hộp thoại in -> không còn "bấm không phản hồi" */
+const isWebView = /; wv\)|\bwv\b/i.test(navigator.userAgent);
+function waitImages(ms = 4000) {
+  const pend = [...document.images].filter(i => !i.complete);
+  if (!pend.length) return Promise.resolve();
+  return Promise.race([Promise.all(pend.map(i => new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))), new Promise(r => setTimeout(r, ms))]);
+}
+async function printNow(after) {
+  if (printing) return;
+  if (isWebView) {
+    try { await navigator.clipboard.writeText(location.href); } catch { }
+    toast('App chưa hỗ trợ in/xuất PDF. Hãy mở link này bằng Chrome để in (đã sao chép link).', 'err'); after && after(); return;
+  }
+  printing = true;
+  const done = () => { if (!printing) return; printing = false; window.removeEventListener('afterprint', done); after && after(); };
+  window.addEventListener('afterprint', done);
+  setTimeout(done, 120000);   // phòng trình duyệt không bắn afterprint
+  try { await waitImages(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))); window.print(); } catch { done(); }
+}
 function printReceipt(html) {
   let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; p.className = 'print-only'; document.body.appendChild(p); }
   p.innerHTML = html; document.body.classList.add('print-receipt');
-  const done = () => { document.body.classList.remove('print-receipt'); window.removeEventListener('afterprint', done); };
-  window.addEventListener('afterprint', done); setTimeout(() => window.print(), 80);
+  printNow(() => document.body.classList.remove('print-receipt'));
 }
 
 /* Quét QR bằng camera (BarcodeDetector — Chrome/Android/Edge) */
@@ -294,6 +312,6 @@ document.addEventListener('click', e => {
   draw();
 });
 
-window.JC = { fold, rank, sidePane, imgFail, pref, setPref, beep, ic: (n, c) => Ico.ic(n, c), ico: Ico, $, $$, esc, money, num, dt, date, uid, debounce, todayStr, bus, api, toast, modal, confirm: confirmBox, food, catEmoji, stars, qr, csv, printReceipt, scan, init, sync, pending: obAll, updateNet, get online() { return online; }, checkNet };
+window.JC = { fold, rank, sidePane, imgFail, pref, setPref, beep, ic: (n, c) => Ico.ic(n, c), ico: Ico, $, $$, esc, money, num, dt, date, uid, debounce, todayStr, bus, api, toast, modal, confirm: confirmBox, food, catEmoji, stars, qr, csv, printReceipt, printNow, get printing() { return printing; }, scan, init, sync, pending: obAll, updateNet, get online() { return online; }, checkNet };
 document.addEventListener('DOMContentLoaded', init);
 })();

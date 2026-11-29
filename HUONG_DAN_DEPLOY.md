@@ -109,6 +109,17 @@ Gói Render Free sẽ ngủ nếu 15 phút không có truy cập (khi mở lại
    - **Monitoring Interval**: `5 minutes`
 3. Lưu lại. Endpoint `/healthz` trả về `ok` mà không truy vấn DB nên vừa giữ Render thức liên tục, vừa không tiêu tốn giờ compute của Neon khi vắng khách.
 
+### Bước 5 — Cho tải APK không bị lag (khuyên dùng)
+Render Free rất yếu (~0,1 CPU) và hay ngủ, nên phát file APK 17 MB từ Render dễ bị đứng/không bấm được. Hãy để APK nằm ở GitHub Releases:
+1. Vào repo GitHub → **Releases** → **Draft a new release** → kéo file `JohnChef.apk` vào mục *Attach binaries* → **Publish release**.
+2. Chuột phải vào file `JohnChef.apk` trong release → **Copy link address** (dạng `https://github.com/<user>/<repo>/releases/download/v1/JohnChef.apk`).
+3. Render → service `johnchef` → **Environment** → thêm biến `APK_URL` = link vừa copy → **Save** (Render tự deploy lại).
+4. Từ giờ nút **Tải APK** và mã QR sẽ chuyển thẳng tới GitHub; nếu không đặt `APK_URL` thì web vẫn phát file trong `web/wwwroot/apk/` như cũ.
+
+> Khi cài bản web mới, trình duyệt sẽ tự nhận Service Worker `jc-v22`. Nếu máy đang giữ bản cũ, mở web rồi tải lại trang 2 lần.
+
+> **In PDF**: dùng trên Chrome/Edge (máy tính hoặc điện thoại). App APK (WebView) không hỗ trợ in, app sẽ nhắc mở bằng Chrome.
+
 ---
 
 ## 4. Deploy & cài đặt App Mobile

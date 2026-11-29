@@ -12,6 +12,8 @@ services:
         sync: false
       - key: ADMIN_PASSWORD    # mật khẩu admin john ban đầu (>= 5 ký tự, mặc định 123456)
         sync: false
+      - key: APK_URL           # (khuyên dùng) link HTTPS tải APK, vd GitHub Releases -> Render không phải phát file 17 MB
+        sync: false
       - key: Bank__Id          # (tuỳ chọn) mã ngân hàng VietQR, ví dụ: vcb, mbbank, acb, tpb
         sync: false
       - key: Bank__Account     # (tuỳ chọn) số tài khoản nhận tiền

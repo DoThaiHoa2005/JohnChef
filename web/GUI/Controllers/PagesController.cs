@@ -48,29 +48,27 @@ public class MobileController : Controller
     }
 
     /// <summary>
-    /// Endpoint tải APK cho Android. Nếu file APK tồn tại thì trả về, nếu không thì redirect về trang chủ với hướng dẫn cài PWA.
+    /// Tải APK. Ưu tiên biến môi trường APK_URL (vd link GitHub Releases) để Render không phải phát file nặng.
+    /// Không có APK_URL thì phát file trong wwwroot/apk/ (hỗ trợ tải tiếp khi đứt mạng).
     /// </summary>
     [HttpGet("/download-apk")]
-    public IActionResult DownloadApk([FromServices] IWebHostEnvironment env)
+    public IActionResult DownloadApk([FromServices] IWebHostEnvironment env, [FromServices] IConfiguration cfg)
     {
-        Response.Headers.CacheControl = "no-cache";
-        var ua = Request.Headers.UserAgent.ToString();
-        var isAndroid = ua.Contains("Android", StringComparison.OrdinalIgnoreCase);
-        
-        // Tìm file APK trong thư mục wwwroot/apk/
+        var ext = cfg["APK_URL"];
+        if (!string.IsNullOrWhiteSpace(ext) && Uri.TryCreate(ext, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps)
+            return Redirect(u.ToString());
+
         var apkDir = Path.Combine(env.WebRootPath, "apk");
         string? apkPath = null;
         if (Directory.Exists(apkDir))
-        {
             apkPath = Directory.GetFiles(apkDir, "*.apk").OrderByDescending(f => new FileInfo(f).LastWriteTime).FirstOrDefault();
-        }
-        
-        if (apkPath != null && System.IO.File.Exists(apkPath))
+
+        if (apkPath != null)
         {
-            var fileName = Path.GetFileName(apkPath);
-            return PhysicalFile(apkPath, "application/vnd.android.package-archive", fileName);
+            Response.Headers.CacheControl = "public,max-age=3600";
+            return PhysicalFile(apkPath, "application/vnd.android.package-archive", Path.GetFileName(apkPath), enableRangeProcessing: true);
         }
-        
+
         // Nếu không có APK, redirect về trang chính với flag hướng dẫn
         return Redirect("/?install=1");
     }
