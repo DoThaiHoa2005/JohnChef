@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.OrderPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Top bar -->
+        <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10"
+              BackgroundColor="{StaticResource CardWarm}">
+            <Button Text="←" Clicked="OnBack" Style="{StaticResource SecondaryButton}" WidthRequest="42" HeightRequest="38" Padding="0" />
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label x:Name="TitleLbl" Text="Bàn" FontSize="17" FontAttributes="Bold" />
+                <Label x:Name="SubLbl" Text="Chưa có hóa đơn" FontSize="12" TextColor="{StaticResource Muted}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="2" x:Name="ModeBtn" Text="+ Gọi món" Clicked="OnToggleMenu"
+                    Style="{StaticResource PrimaryButton}" HeightRequest="38" FontSize="13" Padding="14,0" />
+        </Grid>
+
+        <!-- Danh sách món đã gọi hoặc thực đơn chọn món -->
+        <Grid Grid.Row="1">
+            <!-- View 1: Món đã gọi trong hóa đơn -->
+            <CollectionView x:Name="LinesList" Margin="16,12" IsVisible="True">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" Padding="30" Spacing="10">
+                        <Label Text="🍽️" FontSize="40" HorizontalTextAlignment="Center" />
+                        <Label Text="Bàn chưa gọi món nào" FontSize="15" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label Text="Bấm '+ Gọi món' ở góc trên để thêm món" FontSize="13" TextColor="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                                <Label Text="{Binding TenMon}" FontSize="15" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding LineTotal}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
+                                <HorizontalStackLayout Grid.Row="1" Spacing="8">
+                                    <Label Text="{Binding QtyText}" FontSize="13" TextColor="{StaticResource Muted}" />
+                                    <Border BackgroundColor="{StaticResource PriBg}" StrokeThickness="0" StrokeShape="RoundRectangle 99" Padding="8,2">
+                                        <Label Text="{Binding TrangThai}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource PriInk}" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="6">
+                                    <Button Text="-" Clicked="OnDecLine" CommandParameter="{Binding .}"
+                                            Style="{StaticResource SecondaryButton}" WidthRequest="32" HeightRequest="30" Padding="0" />
+                                    <Button Text="+" Clicked="OnIncLine" CommandParameter="{Binding .}"
+                                            Style="{StaticResource SecondaryButton}" WidthRequest="32" HeightRequest="30" Padding="0" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- View 2: Thực đơn chọn món -->
+            <Grid x:Name="MenuPickerHost" IsVisible="False" RowDefinitions="Auto,*">
+                <Border Margin="16,10,16,6" Style="{StaticResource InputBorder}">
+                    <Entry x:Name="MenuSearch" Placeholder="Tìm tên món..." TextChanged="OnSearchChanged" />
+                </Border>
+                <CollectionView Grid.Row="1" x:Name="MenuPickerList" Margin="16,4">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding TenMon}" FontSize="15" FontAttributes="Bold" />
+                                        <Label Text="{Binding PriceText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="+ Thêm" Clicked="OnAddDish" CommandParameter="{Binding .}"
+                                            Style="{StaticResource PrimaryButton}" HeightRequest="36" FontSize="12" Padding="14,0" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+
+        <!-- Footer tổng tiền & Thanh toán -->
+        <Border Grid.Row="2" BackgroundColor="{StaticResource CardWarm}" Stroke="{StaticResource Line}"
+                StrokeThickness="0,1,0,0" Padding="16,12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="Thành tiền" FontSize="12" TextColor="{StaticResource Muted}" />
+                    <Label x:Name="TotalLbl" Text="0đ" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" x:Name="PayBtn" Text="Thanh toán" Clicked="OnPayClicked"
+                        Style="{StaticResource PrimaryButton}" Padding="22,0" IsEnabled="False" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

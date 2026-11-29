@@ -101,8 +101,51 @@ public class ReportApi(ReportService rep) : ApiBase
 [ApiController, AllowAnonymous]
 public class PublicApi(ReviewService review, PosService pos) : ControllerBase
 {
+    [HttpGet("api/public/menu")] public async Task<IActionResult> Menu() => Ok(await pos.Menu());
     [HttpPost("api/public/book")] public async Task<IActionResult> Book(PublicBookingReq r) => Ok(await pos.PublicBook(r));
     [HttpPost("api/public/review")] public async Task<IActionResult> Review(ReviewReq r) => Ok(await review.Submit(r));
+}
+
+[ApiController, Route("api/auth")]
+public class AuthApi(Db db) : ControllerBase
+{
+    [HttpGet("me"), Authorize]
+    public IActionResult Me() => Ok(new
+    {
+        id = User.FindFirstValue(ClaimTypes.NameIdentifier),
+        name = User.FindFirstValue(ClaimTypes.Name),
+        role = User.FindFirstValue(ClaimTypes.Role)
+    });
+
+    [HttpPost("login"), AllowAnonymous]
+    public async Task<IActionResult> Login([FromBody] LoginVm m)
+    {
+        var u = (m.Username ?? "").Trim();
+        var row = await db.One("select ma_nv, ho_ten, vai_tro, mat_khau from nhan_vien where lower(tai_khoan)=lower(@u) and trang_thai=1", new { u });
+        if (row == null || !Pw.Verify(m.Password ?? "", (string?)row["mat_khau"]))
+            return Unauthorized(new { message = "Sai tên đăng nhập hoặc mật khẩu." });
+
+        var id = (string)row["ma_nv"]!;
+        var name = (string)row["ho_ten"]!;
+        var role = (string)row["vai_tro"]!;
+        var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, id), new(ClaimTypes.Name, name), new(ClaimTypes.Role, role) };
+        await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions.SignInAsync(
+            HttpContext,
+            Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(new ClaimsIdentity(claims, Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme)),
+            new Microsoft.AspNetCore.Authentication.AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30) });
+
+        return Ok(new { id, name, role });
+    }
+
+    [HttpPost("logout"), Authorize]
+    public async Task<IActionResult> Logout()
+    {
+        await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions.SignOutAsync(
+            HttpContext,
+            Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
+        return Ok(new { ok = true });
+    }
 }
 
 [ApiController, Authorize(Roles = "admin,quanly")]

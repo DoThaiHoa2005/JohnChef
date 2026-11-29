@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.InvoicesPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" Padding="16,14,16,8" ColumnDefinitions="*,Auto">
+            <Label Text="Hóa đơn" Style="{StaticResource PageTitle}" />
+            <Button Grid.Column="1" Text="↻ Làm mới" Clicked="OnRefreshClicked"
+                    Style="{StaticResource SecondaryButton}" HeightRequest="36" FontSize="12" Padding="12,0" />
+        </Grid>
+
+        <Border Grid.Row="1" Margin="16,4,16,10" Style="{StaticResource InputBorder}">
+            <Entry x:Name="SearchEntry" Placeholder="Tìm mã HĐ, bàn, khách, nhân viên..."
+                   ReturnType="Search" Completed="OnSearchCompleted" />
+        </Border>
+
+        <RefreshView Grid.Row="2" x:Name="RefreshCtrl" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
+            <CollectionView x:Name="InvoicesList" Margin="16,0,16,16">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" Padding="40" Spacing="8">
+                        <Label Text="🧾" FontSize="40" HorizontalTextAlignment="Center" />
+                        <Label Text="Chưa có hóa đơn phù hợp" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Padding="14" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                                <Label Text="{Binding MaHoaDon}" FontSize="15" FontAttributes="Bold" />
+                                <Border Grid.Column="1" BackgroundColor="{Binding BadgeBg}" StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 99" Padding="8,2">
+                                    <Label Text="{Binding TrangThai}" FontSize="11" FontAttributes="Bold" TextColor="{Binding BadgeInk}" />
+                                </Border>
+                                <Label Grid.Row="1" Text="{Binding MetaText}" FontSize="12" TextColor="{StaticResource Muted}" />
+                                <Label Grid.Row="2" Text="{Binding TimeText}" FontSize="11" TextColor="{StaticResource Muted}" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding AmountText}" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{StaticResource Brand}" HorizontalTextAlignment="End" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

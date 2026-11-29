@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:gui="clr-namespace:JohnChef.Mobile.GUI"
+       x:Class="JohnChef.Mobile.GUI.AppShell"
+       Shell.TabBarBackgroundColor="{StaticResource CardWarm}"
+       Shell.TabBarForegroundColor="{StaticResource Brand}"
+       Shell.TabBarTitleColor="{StaticResource Brand}"
+       Shell.TabBarUnselectedColor="{StaticResource Muted}">
+
+    <TabBar>
+        <ShellContent Title="Trang chủ" Route="home" ContentTemplate="{DataTemplate gui:HomePage}" />
+        <ShellContent Title="Bàn" Route="pos" ContentTemplate="{DataTemplate gui:PosPage}" />
+        <ShellContent Title="Bếp" Route="kitchen" ContentTemplate="{DataTemplate gui:KitchenPage}" />
+        <ShellContent Title="Hóa đơn" Route="invoices" ContentTemplate="{DataTemplate gui:InvoicesPage}" />
+        <ShellContent Title="Tài khoản" Route="account" ContentTemplate="{DataTemplate gui:AccountPage}" />
+    </TabBar>
+
+</Shell>

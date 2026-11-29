@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- App nội bộ: Nâu - Cam (app.css) -->
+    <Color x:Key="BgWarm">#F5F0E8</Color>
+    <Color x:Key="BgWarm2">#EFE7DA</Color>
+    <Color x:Key="CardWarm">#FFFDF9</Color>
+    <Color x:Key="Ink">#2B1F17</Color>
+    <Color x:Key="Muted">#8B7B6C</Color>
+    <Color x:Key="Line">#EADFCE</Color>
+    <Color x:Key="Brand">#E26D2D</Color>
+    <Color x:Key="BrandLight">#F08A3E</Color>
+    <Color x:Key="BrandDark">#C85A1F</Color>
+    <Color x:Key="Gold">#C9962F</Color>
+    <Color x:Key="SideDark">#1C1411</Color>
+    <Color x:Key="SideDark2">#2A1E19</Color>
+
+    <Color x:Key="Ok">#2F9E63</Color>
+    <Color x:Key="OkBg">#DFF3E8</Color>
+    <Color x:Key="OkInk">#1F7A4A</Color>
+
+    <Color x:Key="Warn">#E0A21B</Color>
+    <Color x:Key="WarnBg">#FDF0CF</Color>
+    <Color x:Key="WarnInk">#9A6A00</Color>
+
+    <Color x:Key="Bad">#D64545</Color>
+    <Color x:Key="BadBg">#FBE0E0</Color>
+    <Color x:Key="BadInk">#B02E2E</Color>
+
+    <Color x:Key="Info">#3B82C4</Color>
+    <Color x:Key="InfoBg">#DCEBF8</Color>
+    <Color x:Key="InfoInk">#235F96</Color>
+
+    <Color x:Key="PriBg">#FDE5D6</Color>
+    <Color x:Key="PriInk">#B4521A</Color>
+
+    <!-- Trang công khai: Luxury Đen - Vàng (luxury.css) -->
+    <Color x:Key="LuxBg">#0B0A09</Color>
+    <Color x:Key="LuxBg2">#14110E</Color>
+    <Color x:Key="LuxCard">#1B1712</Color>
+    <Color x:Key="LuxGold">#C8A45A</Color>
+    <Color x:Key="LuxGold2">#E8CB87</Color>
+    <Color x:Key="LuxGoldBtn">#D9B868</Color>
+    <Color x:Key="LuxGoldBtn2">#B98D3E</Color>
+    <Color x:Key="LuxGoldInk">#1A1307</Color>
+    <Color x:Key="LuxText">#EFE6D8</Color>
+    <Color x:Key="LuxMuted">#A3978A</Color>
+    <Color x:Key="LuxLine">#382E1C</Color>
+
+</ResourceDictionary>

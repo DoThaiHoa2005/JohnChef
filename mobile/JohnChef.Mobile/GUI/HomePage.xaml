@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.HomePage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Header giống .top mobile -->
+        <Grid Grid.Row="0" Padding="16,12" ColumnDefinitions="*,Auto" BackgroundColor="#E0F5F0E8">
+            <VerticalStackLayout Spacing="2">
+                <Label x:Name="GreetLbl" Text="Xin chào 👋" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Ink}" />
+                <Label x:Name="RoleLbl" Text="John Chef · Trực tuyến" FontSize="12" TextColor="{StaticResource Muted}" />
+            </VerticalStackLayout>
+            <Border Grid.Column="1" WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 19"
+                    BackgroundColor="{StaticResource Brand}" StrokeThickness="0" VerticalOptions="Center">
+                <Label x:Name="AvatarLbl" Text="U" TextColor="White" FontAttributes="Bold"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <RefreshView Grid.Row="1" x:Name="RefreshCtrl" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,8,16,24" Spacing="16">
+
+                    <!-- Hero Banner giống .hero-car -->
+                    <Border StrokeShape="RoundRectangle 20" StrokeThickness="0" HeightRequest="165" Padding="0">
+                        <Grid>
+                            <Image Source="banner.jpg" Aspect="AspectFill" />
+                            <BoxView Color="#991C1411" />
+                            <VerticalStackLayout Padding="18" VerticalOptions="End" Spacing="4">
+                                <Border BackgroundColor="{StaticResource Brand}" StrokeShape="RoundRectangle 99"
+                                        StrokeThickness="0" HorizontalOptions="Start" Padding="10,3">
+                                    <Label Text="JOHN CHEF" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                                </Border>
+                                <Label Text="Vận hành nhanh, gọn, chuẩn vị" FontSize="18" FontAttributes="Bold" TextColor="White" />
+                                <Label x:Name="PromoLbl" Text="Sẵn sàng phục vụ thực khách" FontSize="12" TextColor="#E9DDD2" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- Thống kê nhanh bàn & bếp -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource CardBorder}" Padding="14">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Bàn đang phục vụ" Style="{StaticResource MutedLabel}" FontAttributes="Bold" />
+                                <Label x:Name="TableStatLbl" Text="0 / 0" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
+                                <Label x:Name="TableSubLbl" Text="Trống: 0 · Đặt: 0" FontSize="11" TextColor="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Bếp đang xử lý" Style="{StaticResource MutedLabel}" FontAttributes="Bold" />
+                                <Label x:Name="KitchenStatLbl" Text="0 món" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Ok}" />
+                                <Label x:Name="KitchenSubLbl" Text="Chờ: 0 · Đang nấu: 0" FontSize="11" TextColor="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Doanh thu hôm nay (chỉ hiện cho quản lý) -->
+                    <Border x:Name="TodayCard" IsVisible="False" Style="{StaticResource CardBorder}" Padding="16"
+                            BackgroundColor="{StaticResource SideDark}" StrokeThickness="0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Doanh thu hôm nay" FontSize="12" TextColor="#B7A698" />
+                                <Label x:Name="TodayRevLbl" Text="0đ" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource LuxGold2}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" BackgroundColor="#2A1E19" StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                    Padding="12,8" VerticalOptions="Center">
+                                <Label x:Name="TodayBillsLbl" Text="0 HĐ" FontSize="13" FontAttributes="Bold" TextColor="White" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Truy cập nhanh giống .cats -->
+                    <Label Text="Truy cập nhanh" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <Border Style="{StaticResource CardBorder}" Padding="12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGoPos" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="🍽️" FontSize="22" HorizontalTextAlignment="Center" />
+                                <Label Text="Bàn &amp; Order" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGoKitchen" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="🔥" FontSize="22" HorizontalTextAlignment="Center" />
+                                <Label Text="Bếp (KDS)" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGoInvoices" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="🧾" FontSize="22" HorizontalTextAlignment="Center" />
+                                <Label Text="Hóa đơn" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Món bán chạy giống .pop / .best -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Món bán chạy (30 ngày)" Style="{StaticResource SectionTitle}" />
+                        <Label Grid.Column="1" Text="Gọi món →" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Brand}" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGoPos" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+
+                    <CollectionView x:Name="TopList" SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="12" VerticalItemSpacing="12" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardBorder}" Padding="0">
+                                    <VerticalStackLayout Spacing="0">
+                                        <Grid HeightRequest="105" BackgroundColor="{StaticResource BgWarm2}">
+                                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
+                                            <Label Text="🍲" FontSize="32" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding NoImage}" />
+                                        </Grid>
+                                        <VerticalStackLayout Padding="10" Spacing="4">
+                                            <Label Text="{Binding TenMon}" FontSize="13" FontAttributes="Bold" MaxLines="2" LineBreakMode="TailTruncation" />
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Text="{Binding PriceText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
+                                                <Label Grid.Column="1" Text="{Binding QtyText}" FontSize="11" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
+                                            </Grid>
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

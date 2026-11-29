@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.AccountPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,20" Spacing="16">
+            <Label Text="Tài khoản" Style="{StaticResource PageTitle}" />
+
+            <Border Style="{StaticResource CardBorder}">
+                <HorizontalStackLayout Spacing="14">
+                    <Border WidthRequest="52" HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            BackgroundColor="{StaticResource Brand}" StrokeThickness="0">
+                        <Label x:Name="AvatarLbl" Text="U" FontSize="20" FontAttributes="Bold" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                        <Label x:Name="NameLbl" Text="Nhân viên" FontSize="17" FontAttributes="Bold" />
+                        <Label x:Name="RoleLbl" Text="Vai trò" Style="{StaticResource MutedLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+            <Button Text="Xem trang thực đơn công khai" Clicked="OnOpenPublic" Style="{StaticResource SecondaryButton}" />
+            <Button Text="Đăng xuất" Clicked="OnLogout" BackgroundColor="{StaticResource BadBg}"
+                    TextColor="{StaticResource BadInk}" FontAttributes="Bold" CornerRadius="14" HeightRequest="46" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

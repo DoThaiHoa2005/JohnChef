@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.LoginPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+            <!-- Banner nâu tối .mban giống Login.cshtml -->
+            <Grid BackgroundColor="{StaticResource SideDark}" Padding="24,42,24,30">
+                <VerticalStackLayout Spacing="12">
+                    <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" WidthRequest="42" HeightRequest="42">
+                            <Image Source="logo_jc.png" Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="John Chef" FontSize="20" FontAttributes="Bold" TextColor="White" />
+                            <Label Text="RESTAURANT SUITE" FontSize="10" TextColor="#B7A698" CharacterSpacing="1.2" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                    <Label Text="Vận hành nhà hàng nhanh, gọn, đẹp." FontSize="15" TextColor="#D8C9BB" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Form card trắng kem .box -->
+            <VerticalStackLayout Padding="20,24">
+                <Border Style="{StaticResource CardBorder}" Padding="22">
+                    <VerticalStackLayout Spacing="16">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Đăng nhập" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource Ink}" />
+                            <Label Text="Chào mừng trở lại 👋" Style="{StaticResource MutedLabel}" FontSize="14" />
+                        </VerticalStackLayout>
+
+                        <Border x:Name="ErrorBox" IsVisible="False" BackgroundColor="{StaticResource BadBg}"
+                                Stroke="{StaticResource Bad}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                            <Label x:Name="ErrorLbl" TextColor="{StaticResource BadInk}" FontSize="13" FontAttributes="Bold" />
+                        </Border>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Tên đăng nhập" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Muted}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="UsernameEntry" Placeholder="Nhập tài khoản..." ReturnType="Next" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Mật khẩu" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Muted}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="PasswordEntry" Placeholder="Nhập mật khẩu..." IsPassword="True"
+                                       ReturnType="Done" Completed="OnLoginClicked" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Button x:Name="LoginBtn" Text="Đăng nhập" Clicked="OnLoginClicked"
+                                Style="{StaticResource PrimaryButton}" Margin="0,4,0,0" />
+
+                        <ActivityIndicator x:Name="LoadingInd" IsVisible="False" IsRunning="False"
+                                           Color="{StaticResource Brand}" HorizontalOptions="Center" />
+
+                        <Button Text="← Xem thực đơn nhà hàng" Clicked="OnBackPublic"
+                                BackgroundColor="Transparent" TextColor="{StaticResource Muted}" FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="JohnChef.Mobile.GUI.PosPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource BgWarm}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <Grid Grid.Row="0" Padding="16,14,16,8" ColumnDefinitions="*,Auto">
+            <Label Text="Bàn &amp; Order" Style="{StaticResource PageTitle}" />
+            <Button Grid.Column="1" Text="↻ Làm mới" Clicked="OnRefreshClicked"
+                    Style="{StaticResource SecondaryButton}" HeightRequest="36" FontSize="12" Padding="12,0" />
+        </Grid>
+
+        <!-- Chú thích trạng thái bàn giống Pos/Index.cshtml -->
+        <HorizontalStackLayout Grid.Row="1" Padding="16,4" Spacing="12">
+            <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                <BoxView Color="{StaticResource Ok}" WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center" />
+                <Label Text="Trống" FontSize="11" TextColor="{StaticResource Muted}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                <BoxView Color="{StaticResource Warn}" WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center" />
+                <Label Text="Đặt trước" FontSize="11" TextColor="{StaticResource Muted}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                <BoxView Color="{StaticResource Brand}" WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center" />
+                <Label Text="Đang phục vụ" FontSize="11" TextColor="{StaticResource Muted}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                <BoxView Color="{StaticResource Info}" WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center" />
+                <Label Text="Cần dọn" FontSize="11" TextColor="{StaticResource Muted}" />
+            </HorizontalStackLayout>
+        </HorizontalStackLayout>
+
+        <!-- Chips lọc trạng thái -->
+        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="16,8">
+            <HorizontalStackLayout x:Name="FilterHost" Spacing="8" />
+        </ScrollView>
+
+        <!-- Lưới bàn 2 cột -->
+        <RefreshView Grid.Row="3" x:Name="RefreshCtrl" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
+            <CollectionView x:Name="TablesGrid" Margin="16,0,16,16" SelectionMode="Single" SelectionChanged="OnTableSelected">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="12" VerticalItemSpacing="12" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="{Binding CardBg}" Stroke="{Binding BorderColor}"
+                                StrokeThickness="1.5" StrokeShape="RoundRectangle 18" Padding="14">
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding SoBan}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Ink}" />
+                                    <Border Grid.Column="1" BackgroundColor="{Binding BadgeBg}" StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 99" Padding="8,3">
+                                        <Label Text="{Binding TrangThai}" FontSize="10" FontAttributes="Bold" TextColor="{Binding BadgeInk}" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding SeatsText}" FontSize="12" TextColor="{StaticResource Muted}" />
+                                <Label Text="{Binding AmountText}" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{StaticResource Brand}" IsVisible="{Binding HasAmount}" />
+                                <Label Text="{Binding SubInfo}" FontSize="11" TextColor="{StaticResource Muted}"
+                                       IsVisible="{Binding HasSubInfo}" MaxLines="1" LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
