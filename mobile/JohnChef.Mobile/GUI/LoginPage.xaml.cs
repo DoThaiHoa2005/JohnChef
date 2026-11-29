@@ -45,6 +45,12 @@ public partial class LoginPage : ContentPage
         ErrorBox.IsVisible = true;
     }
 
+    void OnTogglePassword(object? sender, EventArgs e)
+    {
+        PasswordEntry.IsPassword = !PasswordEntry.IsPassword;
+        TogglePwBtn.Text = PasswordEntry.IsPassword ? "👁" : "🙈";
+    }
+
     async void OnBackPublic(object? sender, EventArgs e)
         => await Navigation.PopAsync();
 }

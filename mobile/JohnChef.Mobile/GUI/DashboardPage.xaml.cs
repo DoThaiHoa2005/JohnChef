@@ -6,6 +6,8 @@ namespace JohnChef.Mobile.GUI;
 
 public partial class DashboardPage : ContentPage
 {
+    OrderResponse? _currentDetail;
+
     public DashboardPage()
     {
         InitializeComponent();
@@ -51,7 +53,8 @@ public partial class DashboardPage : ContentPage
                 KitchenDetailLbl.Text = $"Chờ: {d.Kitchen.Cho} · Nấu: {d.Kitchen.Nau}";
             }
 
-            BindableLayout.SetItemsSource(TopList, d.Top.Select(x => new TopVm(x)).ToList());
+            BindableLayout.SetItemsSource(TopList,
+                d.Top.Select(x => new TopVm(x, ApiClient.Shared.ResolveImageUrl(x.HinhAnh))).ToList());
 
             LowTitle.IsVisible = LowList.IsVisible = d.Low.Count > 0;
             BindableLayout.SetItemsSource(LowList, d.Low.Select(x => new LowVm(x)).ToList());
@@ -72,13 +75,53 @@ public partial class DashboardPage : ContentPage
         }
     }
 
+    async void OnRecentTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is not RecentVm vm) return;
+        try
+        {
+            var det = await ApiClient.Shared.GetAsync<OrderResponse>($"/api/invoices/{Uri.EscapeDataString(vm.MaHoaDon)}");
+            if (det?.Bill == null) return;
+            _currentDetail = det;
+
+            var b = det.Bill;
+            DetIdLbl.Text = $"Mã HĐ: {b.MaHoaDon}";
+            DetTimeLbl.Text = b.NgayLap.ToString("dd/MM/yyyy HH:mm");
+            DetTableLbl.Text = $"Bàn: {b.SoBan ?? "—"}";
+            DetStaffLbl.Text = $"NV: {b.TenNv ?? "—"}";
+            DetCustLbl.Text = $"Khách: {b.TenKhachHang ?? "Khách lẻ"}";
+            DetGrossLbl.Text = MenuItemDto.FormatMoney(b.TongTien);
+            DetDiscLbl.Text = "-" + MenuItemDto.FormatMoney(b.GiamGia);
+            DetTotalLbl.Text = MenuItemDto.FormatMoney(b.ThanhTien);
+            DetPayLbl.Text = $"{b.PhuongThuc ?? "—"} · {b.TrangThai}";
+
+            BindableLayout.SetItemsSource(DetLinesList, det.Lines.Select(l => new DetailLineVm(l)).ToList());
+            DetailModal.IsVisible = true;
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Không tải được chi tiết", ex.Message, "Đóng");
+        }
+    }
+
+    void OnCloseDetail(object? sender, EventArgs e) => DetailModal.IsVisible = false;
+
+    async void OnExportReceiptPdf(object? sender, EventArgs e)
+    {
+        if (_currentDetail?.Bill == null) return;
+        await ExportHelper.ShareInvoicePdfAsync(_currentDetail.Bill, _currentDetail.Lines);
+    }
+
     async void OnRefreshing(object? sender, EventArgs e) => await LoadAsync();
 
-    public sealed class TopVm(HomeTopDishDto x)
+    public sealed class TopVm(HomeTopDishDto x, string url)
     {
         public string TenMon => x.TenMon;
         public string QtyText => $"Số lượng: {x.Qty}";
         public string TotalText => MenuItemDto.FormatMoney(x.Total);
+        public string ImageUrl => url;
+        public bool HasImage => !string.IsNullOrWhiteSpace(url);
+        public bool NoImage => string.IsNullOrWhiteSpace(url);
     }
 
     public sealed class LowVm(LowStockDto x)
@@ -89,8 +132,16 @@ public partial class DashboardPage : ContentPage
 
     public sealed class RecentVm(InvoiceDto x)
     {
+        public string MaHoaDon => x.MaHoaDon;
         public string TitleText => $"{x.MaHoaDon} · Bàn {x.SoBan ?? "—"}";
         public string SubText => $"{x.NgayLap:HH:mm dd/MM} · {x.PhuongThuc ?? "—"}";
         public string AmountText => MenuItemDto.FormatMoney(x.ThanhTien);
+    }
+
+    public sealed class DetailLineVm(OrderLineDto d)
+    {
+        public string TenMon => d.TenMon;
+        public string QtyText => $"{d.SoLuong} x {MenuItemDto.FormatMoney(d.DonGia)}";
+        public string LineTotal => MenuItemDto.FormatMoney(d.ThanhTien);
     }
 }

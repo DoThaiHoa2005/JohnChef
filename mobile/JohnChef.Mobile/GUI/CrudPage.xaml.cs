@@ -7,6 +7,7 @@ public partial class CrudPage : ContentPage
 {
     readonly string _key;
     readonly CrudMeta _meta;
+    List<Dictionary<string, JsonElement>> _rows = [];
 
     public CrudPage(string key)
     {
@@ -28,8 +29,8 @@ public partial class CrudPage : ContentPage
         try
         {
             var q = Uri.EscapeDataString(SearchEntry.Text?.Trim() ?? "");
-            var rows = await ApiClient.Shared.GetAsync<List<Dictionary<string, JsonElement>>>($"/api/crud/{_key}?q={q}") ?? [];
-            RowsList.ItemsSource = rows.Select(r => new CrudRowVm(r, _meta)).ToList();
+            _rows = await ApiClient.Shared.GetAsync<List<Dictionary<string, JsonElement>>>($"/api/crud/{_key}?q={q}") ?? [];
+            RowsList.ItemsSource = _rows.Select(r => new CrudRowVm(r, _meta)).ToList();
         }
         catch (Exception ex)
         {
@@ -81,6 +82,17 @@ public partial class CrudPage : ContentPage
     async void OnSearch(object? sender, EventArgs e) => await LoadAsync();
     async void OnRefreshing(object? sender, EventArgs e) => await LoadAsync();
     async void OnBack(object? sender, EventArgs e) => await Navigation.PopAsync();
+
+    async void OnExportCsv(object? sender, EventArgs e)
+    {
+        if (_rows.Count == 0) return;
+        var cols = _rows[0].Keys.Where(k => k != "mat_khau").ToList();
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine(string.Join(",", cols.Select(c => $"\"{c}\"")));
+        foreach (var r in _rows)
+            sb.AppendLine(string.Join(",", cols.Select(c => $"\"{Val(r, c).Replace("\"", "\"\"")}\"")));
+        await JohnChef.Mobile.BUS.ExportHelper.ShareCsvAsync($"DanhMuc_{_key}", sb.ToString(), $"Xuất Excel (CSV) {_meta.Title}");
+    }
 
     static string Val(Dictionary<string, JsonElement> r, string col)
         => r.TryGetValue(col, out var el) && el.ValueKind != JsonValueKind.Null ? el.ToString() : "";

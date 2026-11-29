@@ -7,14 +7,15 @@
              BackgroundColor="{StaticResource BgWarm}">
 
     <Grid RowDefinitions="Auto,Auto,*">
-        <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource CardWarm}">
+        <Grid Grid.Row="0" Padding="14,12" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" BackgroundColor="{StaticResource CardWarm}">
             <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" StrokeThickness="1"
                     BackgroundColor="{StaticResource BgWarm}" WidthRequest="40" HeightRequest="40" Padding="8">
                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnBack" /></Border.GestureRecognizers>
                 <Image Source="ic_back.png" Aspect="AspectFit" />
             </Border>
-            <Label Grid.Column="1" Text="Thực đơn &amp; giá" FontSize="17" FontAttributes="Bold" VerticalOptions="Center" />
-            <Button Grid.Column="2" Text="+ Thêm" Clicked="OnAdd" Style="{StaticResource PrimaryButton}" HeightRequest="36" FontSize="12" Padding="14,0" />
+            <Label Grid.Column="1" Text="Thực đơn &amp; giá" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="⬇ Excel" Clicked="OnExportCsv" Style="{StaticResource SecondaryButton}" HeightRequest="36" FontSize="12" Padding="10,0" />
+            <Button Grid.Column="3" Text="+ Thêm" Clicked="OnAdd" Style="{StaticResource PrimaryButton}" HeightRequest="36" FontSize="12" Padding="12,0" />
         </Grid>
 
         <Border Grid.Row="1" Margin="16,10,16,8" Style="{StaticResource InputBorder}">

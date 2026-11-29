@@ -125,32 +125,15 @@ public partial class InvoicesPage : ContentPage
         var sb = new StringBuilder();
         sb.AppendLine("Mã HĐ,Thời gian,Bàn,Nhân viên,Khách hàng,Tổng tiền,Giảm giá,Thành tiền,Thanh toán,Trạng thái");
         foreach (var r in _currentRows)
-        {
             sb.AppendLine($"\"{r.MaHoaDon}\",\"{r.NgayLap:dd/MM/yyyy HH:mm}\",\"{r.SoBan}\",\"{r.TenNv}\",\"{r.TenKhachHang}\",{r.TongTien:0},{r.GiamGia:0},{r.ThanhTien:0},\"{r.PhuongThuc}\",\"{r.TrangThai}\"");
-        }
-        var path = Path.Combine(FileSystem.CacheDirectory, $"HoaDon_JohnChef_{DateTime.Now:yyyyMMdd_HHmm}.csv");
-        await File.WriteAllTextAsync(path, sb.ToString(), new UTF8Encoding(true));
-        await Share.Default.RequestAsync(new ShareFileRequest { Title = "Xuất Excel (CSV) Hóa đơn", File = new ShareFile(path) });
+
+        await JohnChef.Mobile.BUS.ExportHelper.ShareCsvAsync("HoaDon_JohnChef", sb.ToString(), "Xuất Excel (CSV) Hóa đơn");
     }
 
     async void OnExportReceiptPdf(object? sender, EventArgs e)
     {
         if (_currentDetail?.Bill == null) return;
-        var b = _currentDetail.Bill;
-        var rowsHtml = string.Join("", _currentDetail.Lines.Select(l =>
-            $"<tr><td>{l.TenMon}</td><td style='text-align:center'>{l.SoLuong}</td><td style='text-align:right'>{MenuItemDto.FormatMoney(l.ThanhTien)}</td></tr>"));
-        var html = $@"<!doctype html><html lang='vi'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>{b.MaHoaDon}</title><style>body{{font-family:sans-serif;max-width:380px;margin:20px auto;color:#111}}h2{{margin:0;text-align:center}}p{{margin:4px 0;font-size:13px}}table{{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}}th,td{{padding:6px 0;border-bottom:1px dashed #ccc;text-align:left}}</style></head>
-<body><h2>JOHN CHEF</h2><p style='text-align:center'>PHIẾU HÓA ĐƠN · {b.MaHoaDon}</p><hr>
-<p>Thời gian: {b.NgayLap:dd/MM/yyyy HH:mm}</p><p>Bàn: {b.SoBan ?? "—"} · NV: {b.TenNv ?? "—"}</p><p>Khách: {b.TenKhachHang ?? "Khách lẻ"}</p>
-<table><thead><tr><th>Món</th><th style='text-align:center'>SL</th><th style='text-align:right'>Tiền</th></tr></thead><tbody>{rowsHtml}</tbody></table>
-<p>Tạm tính: <b>{MenuItemDto.FormatMoney(b.TongTien)}</b></p><p>Giảm giá: <b>-{MenuItemDto.FormatMoney(b.GiamGia)}</b></p>
-<p style='font-size:16px'>THÀNH TIỀN: <b style='color:#e26d2d'>{MenuItemDto.FormatMoney(b.ThanhTien)}</b></p>
-<p>Thanh toán: {b.PhuongThuc ?? "—"} · {b.TrangThai}</p><script>window.print();</script></body></html>";
-
-        var path = Path.Combine(FileSystem.CacheDirectory, $"HoaDon_{b.MaHoaDon}.html");
-        await File.WriteAllTextAsync(path, html, Encoding.UTF8);
-        await Share.Default.RequestAsync(new ShareFileRequest { Title = $"Hóa đơn {b.MaHoaDon} (Mở bằng Chrome để Lưu PDF)", File = new ShareFile(path) });
+        await JohnChef.Mobile.BUS.ExportHelper.ShareInvoicePdfAsync(_currentDetail.Bill, _currentDetail.Lines);
     }
 
     async void OnRefreshing(object? sender, EventArgs e) => await LoadInvoicesAsync();

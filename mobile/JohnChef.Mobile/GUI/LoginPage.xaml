@@ -8,27 +8,44 @@
 
     <ScrollView>
         <VerticalStackLayout Spacing="0">
-            <!-- Banner nâu tối .mban giống Login.cshtml -->
-            <Grid BackgroundColor="{StaticResource SideDark}" Padding="24,42,24,30">
-                <VerticalStackLayout Spacing="12">
+            <!-- Hero Banner .mban giống Login.cshtml -->
+            <Grid HeightRequest="215" BackgroundColor="{StaticResource SideDark}">
+                <Image Source="banner.jpg" Aspect="AspectFill" Opacity="0.28" />
+                <BoxView>
+                    <BoxView.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#CC1C1411" Offset="0.0" />
+                            <GradientStop Color="#FA1C1411" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+                <VerticalStackLayout Padding="24,34,24,24" VerticalOptions="End" Spacing="10">
                     <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" WidthRequest="42" HeightRequest="42">
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" WidthRequest="44" HeightRequest="44">
                             <Image Source="logo_jc.png" Aspect="AspectFill" />
                         </Border>
-                        <VerticalStackLayout VerticalOptions="Center">
-                            <Label Text="John Chef" FontSize="20" FontAttributes="Bold" TextColor="White" />
-                            <Label Text="RESTAURANT SUITE" FontSize="10" TextColor="#B7A698" CharacterSpacing="1.2" />
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                            <Label Text="John Chef" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                            <Label Text="RESTAURANT SUITE" FontSize="10" TextColor="#B7A698" CharacterSpacing="1.6" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
-                    <Label Text="Vận hành nhà hàng nhanh, gọn, đẹp." FontSize="15" TextColor="#D8C9BB" />
+                    <Label FontSize="18" FontAttributes="Bold" TextColor="White" LineHeight="1.2">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Vận hành nhà hàng " />
+                                <Span Text="nhanh, gọn, đẹp." TextColor="{StaticResource LuxGold2}" FontAttributes="Italic" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
                 </VerticalStackLayout>
             </Grid>
 
-            <!-- Form card trắng kem .box -->
-            <VerticalStackLayout Padding="20,24">
-                <Border Style="{StaticResource CardBorder}" Padding="22">
-                    <VerticalStackLayout Spacing="16">
-                        <VerticalStackLayout Spacing="4">
+            <!-- Card đăng nhập .box -->
+            <VerticalStackLayout Padding="18,16,18,28" Margin="0,-14,0,0">
+                <Border BackgroundColor="{StaticResource CardWarm}" Stroke="{StaticResource Line}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 22" Padding="22">
+                    <VerticalStackLayout Spacing="15">
+                        <VerticalStackLayout Spacing="3">
                             <Label Text="Đăng nhập" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource Ink}" />
                             <Label Text="Chào mừng trở lại 👋" Style="{StaticResource MutedLabel}" FontSize="14" />
                         </VerticalStackLayout>
@@ -40,27 +57,40 @@
 
                         <VerticalStackLayout Spacing="6">
                             <Label Text="Tên đăng nhập" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Muted}" />
-                            <Border Style="{StaticResource InputBorder}">
-                                <Entry x:Name="UsernameEntry" Placeholder="Nhập tài khoản..." ReturnType="Next" />
+                            <Border Style="{StaticResource InputBorder}" HeightRequest="48">
+                                <Entry x:Name="UsernameEntry" Placeholder="Nhập tên đăng nhập..."
+                                       ReturnType="Next" VerticalOptions="Center" />
                             </Border>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="6">
                             <Label Text="Mật khẩu" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Muted}" />
-                            <Border Style="{StaticResource InputBorder}">
-                                <Entry x:Name="PasswordEntry" Placeholder="Nhập mật khẩu..." IsPassword="True"
-                                       ReturnType="Done" Completed="OnLoginClicked" />
+                            <Border Style="{StaticResource InputBorder}" HeightRequest="48">
+                                <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                                    <Entry x:Name="PasswordEntry" Placeholder="Nhập mật khẩu..." IsPassword="True"
+                                           ReturnType="Done" Completed="OnLoginClicked" VerticalOptions="Center" />
+                                    <Button Grid.Column="1" x:Name="TogglePwBtn" Text="👁" Clicked="OnTogglePassword"
+                                            BackgroundColor="Transparent" TextColor="{StaticResource Muted}"
+                                            FontSize="16" WidthRequest="40" HeightRequest="36" Padding="0" />
+                                </Grid>
                             </Border>
                         </VerticalStackLayout>
 
                         <Button x:Name="LoginBtn" Text="Đăng nhập" Clicked="OnLoginClicked"
-                                Style="{StaticResource PrimaryButton}" Margin="0,4,0,0" />
+                                CornerRadius="14" HeightRequest="48" FontSize="15" FontAttributes="Bold" TextColor="White" Margin="0,4,0,0">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#E26D2D" Offset="0.0" />
+                                    <GradientStop Color="#F08A3E" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
 
                         <ActivityIndicator x:Name="LoadingInd" IsVisible="False" IsRunning="False"
                                            Color="{StaticResource Brand}" HorizontalOptions="Center" />
 
                         <Button Text="← Xem thực đơn nhà hàng" Clicked="OnBackPublic"
-                                BackgroundColor="Transparent" TextColor="{StaticResource Muted}" FontSize="13" />
+                                BackgroundColor="Transparent" TextColor="{StaticResource Muted}" FontSize="13" HeightRequest="36" />
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>

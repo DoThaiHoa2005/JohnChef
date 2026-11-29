@@ -48,6 +48,16 @@ public partial class MenuManagePage : ContentPage
     async void OnRefreshing(object? sender, EventArgs e) => await LoadAsync();
     async void OnBack(object? sender, EventArgs e) => await Navigation.PopAsync();
 
+    async void OnExportCsv(object? sender, EventArgs e)
+    {
+        if (_all.Count == 0) return;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("Mã món,Tên món,Loại,Giá bán,Trạng thái");
+        foreach (var x in _all)
+            sb.AppendLine($"\"{x.MaMon}\",\"{x.TenMon}\",\"{x.Dto.TenLoaiSp ?? x.Dto.MaLoai}\",{x.Dto.GiaBan:0},\"{(x.Dto.TrangThai == 1 ? "Đang bán" : "Ngừng")}\"");
+        await JohnChef.Mobile.BUS.ExportHelper.ShareCsvAsync("ThucDon_JohnChef", sb.ToString(), "Xuất Excel (CSV) Thực đơn");
+    }
+
     async void OnAdd(object? sender, EventArgs e)
     {
         var name = await DisplayPromptAsync("Thêm món mới", "Tên món ăn:", "Tiếp tục", "Hủy");

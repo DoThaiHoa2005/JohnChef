@@ -49,6 +49,12 @@ public partial class ReportsPage : ContentPage
     async void OnRefreshing(object? sender, EventArgs e) => await LoadAsync();
     async void OnBack(object? sender, EventArgs e) => await Navigation.PopAsync();
 
+    async void OnExportPdf(object? sender, EventArgs e)
+    {
+        if (_last == null) return;
+        await JohnChef.Mobile.BUS.ExportHelper.ShareReportPdfAsync(_last);
+    }
+
     async void OnExportCsv(object? sender, EventArgs e)
     {
         if (_last == null) return;
@@ -59,9 +65,7 @@ public partial class ReportsPage : ContentPage
         sb.AppendLine();
         sb.AppendLine("Top món,Số lượng,Doanh thu");
         foreach (var t in _last.Top) sb.AppendLine($"\"{t.TenMon}\",{t.Qty},{t.Total:0}");
-        var path = Path.Combine(FileSystem.CacheDirectory, $"BaoCao_JohnChef_{DateTime.Now:yyyyMMdd_HHmm}.csv");
-        await File.WriteAllTextAsync(path, sb.ToString(), new UTF8Encoding(true));
-        await Share.Default.RequestAsync(new ShareFileRequest { Title = "Xuất Excel (CSV) Báo cáo", File = new ShareFile(path) });
+        await JohnChef.Mobile.BUS.ExportHelper.ShareCsvAsync("BaoCao_JohnChef", sb.ToString(), "Xuất Excel (CSV) Báo cáo");
     }
 
     public sealed class GroupVm(ReportGroupDto g)

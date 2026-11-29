@@ -5,110 +5,186 @@
              Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource BgWarm}">
 
-    <Grid RowDefinitions="Auto,*">
-        <!-- Header -->
-        <Grid Grid.Row="0" Padding="16,12" ColumnDefinitions="*,Auto" BackgroundColor="#E0F5F0E8">
-            <VerticalStackLayout Spacing="2">
-                <Label x:Name="GreetLbl" Text="Tổng quan" FontSize="20" FontAttributes="Bold" />
-                <Label x:Name="RoleLbl" Text="Quản lý · Trực tuyến" FontSize="12" TextColor="{StaticResource Muted}" />
-            </VerticalStackLayout>
-            <Border Grid.Column="1" WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 19"
-                    BackgroundColor="{StaticResource Brand}" StrokeThickness="0" VerticalOptions="Center">
-                <Label x:Name="AvatarLbl" Text="Q" TextColor="White" FontAttributes="Bold"
-                       HorizontalOptions="Center" VerticalOptions="Center" />
-            </Border>
+    <Grid>
+        <Grid RowDefinitions="Auto,*">
+            <!-- Header -->
+            <Grid Grid.Row="0" Padding="16,12" ColumnDefinitions="*,Auto" BackgroundColor="#E0F5F0E8">
+                <VerticalStackLayout Spacing="2">
+                    <Label x:Name="GreetLbl" Text="Tổng quan" FontSize="20" FontAttributes="Bold" />
+                    <Label x:Name="RoleLbl" Text="Quản lý · Trực tuyến" FontSize="12" TextColor="{StaticResource Muted}" />
+                </VerticalStackLayout>
+                <Border Grid.Column="1" WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 19"
+                        BackgroundColor="{StaticResource Brand}" StrokeThickness="0" VerticalOptions="Center">
+                    <Label x:Name="AvatarLbl" Text="Q" TextColor="White" FontAttributes="Bold"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <RefreshView Grid.Row="1" x:Name="RefreshCtrl" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
+                <ScrollView>
+                    <VerticalStackLayout Padding="16,8,16,24" Spacing="14">
+
+                        <!-- Card Doanh thu hôm nay -->
+                        <Border BackgroundColor="#1A2A4E" StrokeThickness="0" StrokeShape="RoundRectangle 22" Padding="18">
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Doanh thu hôm nay" FontSize="13" TextColor="#D3DDF0" />
+                                    <Label x:Name="RatingLbl" Grid.Column="1" Text="★ —" FontSize="13" FontAttributes="Bold" TextColor="#FFB273" />
+                                </Grid>
+                                <Label x:Name="RevLbl" Text="0đ" FontSize="30" FontAttributes="Bold" TextColor="White" />
+                                <Label x:Name="RevSubLbl" Text="0 hóa đơn · Hôm qua: 0đ" FontSize="12" TextColor="#B9C8E2" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Lấp đầy bàn & Bếp -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Border BackgroundColor="#11402D" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="14">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Lấp đầy bàn" FontSize="12" TextColor="#A5D8BB" />
+                                    <Label x:Name="TablePctLbl" Text="0%" FontSize="24" FontAttributes="Bold" TextColor="White" />
+                                    <Label x:Name="TableDetailLbl" Text="0/0 bàn · Đặt: 0" FontSize="11" TextColor="#BFE8CF" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" BackgroundColor="#693A1C" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="14">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Bếp đang làm" FontSize="12" TextColor="#E9C2A0" />
+                                    <Label x:Name="KitchenCntLbl" Text="0 món" FontSize="24" FontAttributes="Bold" TextColor="White" />
+                                    <Label x:Name="KitchenDetailLbl" Text="Chờ: 0 · Nấu: 0" FontSize="11" TextColor="#F3D3B8" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <!-- Món bán chạy 7 ngày (CÓ HÌNH MÓN) -->
+                        <Label Text="Món bán chạy (7 ngày)" Style="{StaticResource SectionTitle}" />
+                        <VerticalStackLayout x:Name="TopList" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}" Padding="10">
+                                        <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="10">
+                                            <Border WidthRequest="48" HeightRequest="48" StrokeShape="RoundRectangle 10"
+                                                    StrokeThickness="0" BackgroundColor="{StaticResource BgWarm2}">
+                                                <Grid>
+                                                    <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
+                                                    <Label Text="🍲" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding NoImage}" />
+                                                </Grid>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                                <Label Text="{Binding TenMon}" FontSize="14" FontAttributes="Bold" MaxLines="1" LineBreakMode="TailTruncation" />
+                                                <Label Text="{Binding QtyText}" FontSize="12" TextColor="{StaticResource Muted}" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" Text="{Binding TotalText}" FontSize="14" FontAttributes="Bold"
+                                                   TextColor="{StaticResource Brand}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- Nguyên liệu sắp hết -->
+                        <Label x:Name="LowTitle" Text="Nguyên liệu sắp hết" Style="{StaticResource SectionTitle}" IsVisible="False" />
+                        <VerticalStackLayout x:Name="LowList" Spacing="8" IsVisible="False">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BackgroundColor="{StaticResource WarnBg}" Stroke="{StaticResource Warn}"
+                                            StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Text="{Binding TenNguyenLieu}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource WarnInk}" />
+                                            <Label Grid.Column="1" Text="{Binding StockText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource WarnInk}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- Hóa đơn gần đây (BẤM VÀO HIỆN CHI TIẾT HÓA ĐƠN) -->
+                        <Label Text="Hóa đơn gần đây (chạm để xem)" Style="{StaticResource SectionTitle}" />
+                        <VerticalStackLayout x:Name="RecentList" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}" Padding="12">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnRecentTapped" CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <VerticalStackLayout Spacing="2">
+                                                <Label Text="{Binding TitleText}" FontSize="14" FontAttributes="Bold" />
+                                                <Label Text="{Binding SubText}" FontSize="12" TextColor="{StaticResource Muted}" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="1" Text="{Binding AmountText}" FontSize="14" FontAttributes="Bold"
+                                                   TextColor="{StaticResource Ok}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+            </RefreshView>
         </Grid>
 
-        <RefreshView Grid.Row="1" x:Name="RefreshCtrl" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
-            <ScrollView>
-                <VerticalStackLayout Padding="16,8,16,24" Spacing="14">
+        <!-- Modal Chi tiết Hóa đơn -->
+        <Grid x:Name="DetailModal" IsVisible="False" BackgroundColor="#AA1C1411" Padding="16">
+            <Border VerticalOptions="Center" BackgroundColor="White" Stroke="{StaticResource Line}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 20" Padding="18">
+                <ScrollView MaximumHeightRequest="580">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="1">
+                                <Label Text="JOHN CHEF" FontSize="17" FontAttributes="Bold" TextColor="#1C1411" />
+                                <Label Text="PHIẾU HÓA ĐƠN BÁN HÀNG" FontSize="10" TextColor="#8B7B6C" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="✕" Clicked="OnCloseDetail" BackgroundColor="Transparent"
+                                    TextColor="#8B7B6C" FontSize="18" WidthRequest="36" HeightRequest="36" Padding="0" />
+                        </Grid>
 
-                    <!-- Card Doanh thu hôm nay (giống .nx-w) -->
-                    <Border BackgroundColor="#1A2A4E" StrokeThickness="0" StrokeShape="RoundRectangle 22" Padding="18">
-                        <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Text="Doanh thu hôm nay" FontSize="13" TextColor="#D3DDF0" />
-                                <Label x:Name="RatingLbl" Grid.Column="1" Text="★ —" FontSize="13" FontAttributes="Bold" TextColor="#FFB273" />
-                            </Grid>
-                            <Label x:Name="RevLbl" Text="0đ" FontSize="30" FontAttributes="Bold" TextColor="White" />
-                            <Label x:Name="RevSubLbl" Text="0 hóa đơn · Hôm qua: 0đ" FontSize="12" TextColor="#B9C8E2" />
+                        <BoxView HeightRequest="1" Color="#EADFCE" />
+
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                            <Label x:Name="DetIdLbl" Text="Mã HĐ: —" FontSize="13" FontAttributes="Bold" TextColor="#1C1411" />
+                            <Label x:Name="DetTimeLbl" Grid.Column="1" Text="—" FontSize="12" TextColor="#8B7B6C" HorizontalTextAlignment="End" />
+                            <Label x:Name="DetTableLbl" Grid.Row="1" Text="Bàn: —" FontSize="12" TextColor="#2B1F17" />
+                            <Label x:Name="DetStaffLbl" Grid.Row="1" Grid.Column="1" Text="NV: —" FontSize="12" TextColor="#2B1F17" HorizontalTextAlignment="End" />
+                            <Label x:Name="DetCustLbl" Grid.Row="2" Grid.ColumnSpan="2" Text="Khách: Khách lẻ" FontSize="12" TextColor="#8B7B6C" />
+                        </Grid>
+
+                        <BoxView HeightRequest="1" Color="#EADFCE" />
+
+                        <VerticalStackLayout x:Name="DetLinesList" Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Spacing="1">
+                                            <Label Text="{Binding TenMon}" FontSize="13" FontAttributes="Bold" TextColor="#1C1411" />
+                                            <Label Text="{Binding QtyText}" FontSize="11" TextColor="#8B7B6C" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding LineTotal}" FontSize="13" FontAttributes="Bold"
+                                               TextColor="#1C1411" VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                    </Border>
 
-                    <!-- Lấp đầy bàn (.nx-a) & Bếp (.nx-t) -->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <Border BackgroundColor="#11402D" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="14">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="Lấp đầy bàn" FontSize="12" TextColor="#A5D8BB" />
-                                <Label x:Name="TablePctLbl" Text="0%" FontSize="24" FontAttributes="Bold" TextColor="White" />
-                                <Label x:Name="TableDetailLbl" Text="0/0 bàn · Đặt: 0" FontSize="11" TextColor="#BFE8CF" />
-                            </VerticalStackLayout>
-                        </Border>
-                        <Border Grid.Column="1" BackgroundColor="#693A1C" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="14">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="Bếp đang làm" FontSize="12" TextColor="#E9C2A0" />
-                                <Label x:Name="KitchenCntLbl" Text="0 món" FontSize="24" FontAttributes="Bold" TextColor="White" />
-                                <Label x:Name="KitchenDetailLbl" Text="Chờ: 0 · Nấu: 0" FontSize="11" TextColor="#F3D3B8" />
-                            </VerticalStackLayout>
-                        </Border>
-                    </Grid>
+                        <BoxView HeightRequest="1" Color="#EADFCE" />
 
-                    <!-- Món bán chạy 7 ngày -->
-                    <Label Text="Món bán chạy (7 ngày)" Style="{StaticResource SectionTitle}" />
-                    <VerticalStackLayout x:Name="TopList" Spacing="8">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource CardBorder}" Padding="12">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label Text="{Binding TenMon}" FontSize="14" FontAttributes="Bold" />
-                                            <Label Text="{Binding QtyText}" FontSize="12" TextColor="{StaticResource Muted}" />
-                                        </VerticalStackLayout>
-                                        <Label Grid.Column="1" Text="{Binding TotalText}" FontSize="14" FontAttributes="Bold"
-                                               TextColor="{StaticResource Brand}" VerticalOptions="Center" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                            <Label Text="Tạm tính" FontSize="12" TextColor="#8B7B6C" />
+                            <Label x:Name="DetGrossLbl" Grid.Column="1" Text="0đ" FontSize="12" TextColor="#2B1F17" />
+                            <Label Grid.Row="1" Text="Giảm giá" FontSize="12" TextColor="#8B7B6C" />
+                            <Label x:Name="DetDiscLbl" Grid.Row="1" Grid.Column="1" Text="0đ" FontSize="12" TextColor="#2F9E63" />
+                            <Label Grid.Row="2" Text="THÀNH TIỀN" FontSize="15" FontAttributes="Bold" TextColor="#1C1411" />
+                            <Label x:Name="DetTotalLbl" Grid.Row="2" Grid.Column="1" Text="0đ" FontSize="16" FontAttributes="Bold" TextColor="#E26D2D" />
+                        </Grid>
+
+                        <Label x:Name="DetPayLbl" Text="Thanh toán: —" FontSize="12" TextColor="#8B7B6C" HorizontalTextAlignment="Center" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
+                            <Button Text="📄 Xuất / In PDF" Clicked="OnExportReceiptPdf" Style="{StaticResource PrimaryButton}" HeightRequest="42" FontSize="13" />
+                            <Button Grid.Column="1" Text="Đóng" Clicked="OnCloseDetail" Style="{StaticResource SecondaryButton}" HeightRequest="42" FontSize="13" />
+                        </Grid>
                     </VerticalStackLayout>
-
-                    <!-- Nguyên liệu sắp hết -->
-                    <Label x:Name="LowTitle" Text="Nguyên liệu sắp hết" Style="{StaticResource SectionTitle}" IsVisible="False" />
-                    <VerticalStackLayout x:Name="LowList" Spacing="8" IsVisible="False">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate>
-                                <Border BackgroundColor="{StaticResource WarnBg}" Stroke="{StaticResource Warn}"
-                                        StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="12">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <Label Text="{Binding TenNguyenLieu}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource WarnInk}" />
-                                        <Label Grid.Column="1" Text="{Binding StockText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource WarnInk}" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
-
-                    <!-- Hóa đơn gần đây -->
-                    <Label Text="Hóa đơn gần đây" Style="{StaticResource SectionTitle}" />
-                    <VerticalStackLayout x:Name="RecentList" Spacing="8">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource CardBorder}" Padding="12">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label Text="{Binding TitleText}" FontSize="14" FontAttributes="Bold" />
-                                            <Label Text="{Binding SubText}" FontSize="12" TextColor="{StaticResource Muted}" />
-                                        </VerticalStackLayout>
-                                        <Label Grid.Column="1" Text="{Binding AmountText}" FontSize="14" FontAttributes="Bold"
-                                               TextColor="{StaticResource Ok}" VerticalOptions="Center" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
-
-                </VerticalStackLayout>
-            </ScrollView>
-        </RefreshView>
+                </ScrollView>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>
